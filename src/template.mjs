@@ -12,9 +12,16 @@ function escapeHtml(text) {
 }
 
 function loadImageDataUri(assetsDir, filename) {
-  const filePath = join(assetsDir, filename);
-  const b64 = readFileSync(filePath).toString('base64');
-  return `data:image/jpeg;base64,${b64}`;
+  const pngName = filename.replace(/\.jpg$/i, '.png');
+  const pngPath = join(assetsDir, pngName);
+  try {
+    const b64 = readFileSync(pngPath).toString('base64');
+    return `data:image/png;base64,${b64}`;
+  } catch {
+    const filePath = join(assetsDir, filename);
+    const b64 = readFileSync(filePath).toString('base64');
+    return `data:image/jpeg;base64,${b64}`;
+  }
 }
 
 function renderStoryTile(story, assetsDir) {
@@ -148,15 +155,15 @@ export function buildInfographicHtml(assetsDir) {
     gap: 9px;
   }
   .story-tile {
-    background: #FFFDF8;
-    border: 1px solid #D2C8B3;
+    background: #FFFFFF;
+    border: 1.5px solid #C6BCA7;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
   .tile-bar {
-    height: 26px;
-    flex: 0 0 26px;
+    height: 27px;
+    flex: 0 0 27px;
     background: var(--accent);
     color: #FFFFFF;
     padding: 0 10px;
@@ -166,27 +173,27 @@ export function buildInfographicHtml(assetsDir) {
   }
   .tile-region {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 13px;
+    font-size: 13.5px;
     font-weight: 700;
     letter-spacing: 0.08em;
   }
   .tile-num {
-    width: 20px;
-    height: 20px;
+    width: 21px;
+    height: 21px;
     border-radius: 50%;
     background: #101E33;
     border: 1.6px solid #FFFFFF;
     color: #FFFFFF;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11.5px;
+    font-size: 12px;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
   .tile-art {
-    height: 176px;
-    flex: 0 0 176px;
+    height: 174px;
+    flex: 0 0 174px;
     overflow: hidden;
     background: #14253D;
   }
@@ -198,7 +205,7 @@ export function buildInfographicHtml(assetsDir) {
   }
   .tile-copy {
     flex: 1;
-    padding: 8px 11px 6px;
+    padding: 7px 10px 6px;
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -207,20 +214,21 @@ export function buildInfographicHtml(assetsDir) {
   }
   .tile-headline {
     font-family: Georgia, Cambria, serif;
-    font-size: 21px;
+    font-size: 21.8px;
     font-weight: 700;
-    line-height: 1.1;
-    color: #101E33;
+    letter-spacing: -0.01em;
+    line-height: 1.08;
+    color: #0D1B2E;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
   .tile-label {
     font-family: 'Segoe UI', Arial, sans-serif;
-    font-size: 14.5px;
-    font-weight: 600;
-    line-height: 1.22;
-    color: #2E3D4F;
+    font-size: 15.2px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #1F2F42;
   }
 
   /* Center Map Tile */

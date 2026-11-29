@@ -81,7 +81,8 @@ async function runDomAudit(page) {
 
 async function main() {
   const rootDir = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-  const assetsDir = resolve(rootDir, '..', 'assets');
+  const cleanAssets = resolve(rootDir, '..', 'assets_clean');
+  const assetsDir = existsSync(cleanAssets) ? cleanAssets : resolve(rootDir, '..', 'assets');
   const scratchDir = resolve(rootDir, '..', 'preview');
   const outputPath = resolve(rootDir, 'entry.png');
   const htmlPath = resolve(scratchDir, 'infographic.html');
