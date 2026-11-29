@@ -77,42 +77,30 @@ const CONTINENT_POLYGONS = [
   [[167, -45.5], [173.8, -41.2], [171, -44.5], [168, -46.6]],
 ];
 
-// Curated visual fan-out anchors so all 34 pins stay separated and continent-faithful
+// Curated visual fan-out anchors so all 22 pins stay large, continent-faithful, and collision-free
 const DISPLAY_ANCHORS = Object.freeze({
-  1: [-19.0, 42.5], // Spain
-  2: [66.0, 26.0], // Hormuz / OPEC+
-  3: [128.0, 21.0], // Taiwan
-  4: [-82.0, 28.0], // Florida / NASA NG-25
-  5: [21.0, -7.0], // Uganda / DRC
-  6: [3.0, 62.0], // Brussels Euro 7
-  7: [10.0, 50.0], // Switzerland
-  8: [47.0, 50.0], // Ukraine east
-  9: [33.0, 59.0], // Kyiv
-  10: [18.0, 66.0], // ICC The Hague
-  11: [0.5, 39.5], // Valencia (West Med, NOT Africa)
-  12: [22.0, 31.0], // UN / Gaza
-  13: [40.0, 35.5], // West Bank
-  14: [42.0, 18.5], // Saudi / Pakistan
-  15: [58.0, 11.5], // Doha
-  16: [144.0, 36.0], // Japan / Asia trade
-  17: [116.0, 44.0], // Beijing
-  18: [96.0, 20.0], // Bangladesh
-  19: [72.0, 43.0], // Afghanistan
-  20: [80.0, 25.0], // India / BRICS+
-  21: [144.0, -37.0], // Victoria Australia
-  22: [174.0, -42.0], // New Zealand
-  23: [162.0, -10.0], // Solomon Islands
-  24: [31.0, 16.5], // Sudan
-  25: [2.0, 11.0], // Nigeria
-  26: [26.0, -29.0], // South Africa
-  27: [36.0, 2.0], // South Sudan
-  28: [-104.0, 18.0], // Mexico
-  29: [-84.0, -6.0], // Peru
-  30: [-58.0, -36.0], // Argentina
-  31: [-15.0, 55.5], // Twickenham London
-  32: [14.5, 40.5], // Bologna Italy
-  33: [-103.0, 42.0], // WHO US/Americas Measles
-  34: [-66.0, 46.0], // Harvard / JWST Science
+  1: [-17.0, 41.5], // Spain
+  2: [65.0, 26.5], // Hormuz / OPEC+
+  3: [125.0, 23.0], // Taiwan
+  4: [-80.0, 30.0], // Florida / US
+  5: [30.0, -3.0], // Uganda / DRC
+  6: [4.0, 62.5], // Brussels Euro 7
+  7: [10.0, 48.0], // Switzerland
+  8: [39.0, 51.0], // Ukraine
+  9: [22.0, 61.0], // ICC The Hague
+  10: [-13.0, 55.0], // Twickenham London
+  11: [1.0, 38.5], // Valencia MotoGP (West Med, NOT Africa)
+  12: [16.5, 39.0], // Bologna / Italy
+  13: [32.0, 31.0], // UN / Gaza / West Bank
+  14: [49.0, 17.0], // Saudi / Pakistan / Doha
+  15: [142.0, 36.0], // Japan / Asia Trade
+  16: [77.0, 36.0], // Afghanistan / Bangladesh
+  17: [147.0, -37.0], // Victoria Australia / NZ
+  18: [161.0, -10.0], // Solomon Islands
+  19: [4.0, 9.0], // Nigeria
+  20: [-102.0, 19.0], // Mexico
+  21: [-83.0, -6.0], // Peru
+  22: [-58.0, -36.0], // Argentina
 });
 
 function project(lon, lat, width, height) {
@@ -127,8 +115,8 @@ function project(lon, lat, width, height) {
 
 function separatePins(pins, width, height) {
   const arr = pins.map((p) => ({ ...p }));
-  const minDist = 13.3;
-  for (let iter = 0; iter < 130; iter += 1) {
+  const minDist = 15.8;
+  for (let iter = 0; iter < 110; iter += 1) {
     let moved = false;
     for (let i = 0; i < arr.length; i += 1) {
       for (let j = i + 1; j < arr.length; j += 1) {
@@ -150,17 +138,17 @@ function separatePins(pins, width, height) {
       }
     }
     for (const p of arr) {
-      p.x += (p.targetX - p.x) * 0.05;
-      p.y += (p.targetY - p.y) * 0.05;
-      p.x = Math.max(8, Math.min(width - 8, p.x));
-      p.y = Math.max(8, Math.min(height - 8, p.y));
+      p.x += (p.targetX - p.x) * 0.06;
+      p.y += (p.targetY - p.y) * 0.06;
+      p.x = Math.max(9, Math.min(width - 9, p.x));
+      p.y = Math.max(9, Math.min(height - 9, p.y));
     }
     if (!moved) break;
   }
   return arr;
 }
 
-export function buildWorldMapSvg(width = 390, height = 160) {
+export function buildWorldMapSvg(width = 364, height = 200) {
   const land = CONTINENT_POLYGONS.map((ring) => {
     const pts = ring
       .map(([lon, lat]) => {
@@ -168,7 +156,7 @@ export function buildWorldMapSvg(width = 390, height = 160) {
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       })
       .join(' ');
-    return `<polygon points="${pts}" fill="#EFE8D8" stroke="#8FA4B2" stroke-width="0.75" stroke-linejoin="round" />`;
+    return `<polygon points="${pts}" fill="#EFE8D8" stroke="#8FA4B2" stroke-width="0.85" stroke-linejoin="round" />`;
   }).join('');
 
   const allStories = [...LEAD_STORIES, ...DISPATCH_STORIES];
@@ -196,8 +184,8 @@ export function buildWorldMapSvg(width = 390, height = 160) {
     .filter((p) => Math.hypot(p.x - p.origX, p.y - p.origY) > 6.5)
     .map(
       (p) =>
-        `<line x1="${p.origX.toFixed(1)}" y1="${p.origY.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${p.color}" stroke-width="0.8" opacity="0.78" />` +
-        `<circle cx="${p.origX.toFixed(1)}" cy="${p.origY.toFixed(1)}" r="1.4" fill="${p.color}" />`
+        `<line x1="${p.origX.toFixed(1)}" y1="${p.origY.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${p.color}" stroke-width="0.9" opacity="0.8" />` +
+        `<circle cx="${p.origX.toFixed(1)}" cy="${p.origY.toFixed(1)}" r="1.5" fill="${p.color}" />`
     )
     .join('');
 
@@ -205,13 +193,13 @@ export function buildWorldMapSvg(width = 390, height = 160) {
     .map(
       (p) =>
         `<g transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})">` +
-        `<circle r="5.4" fill="${p.color}" stroke="#FFFFFF" stroke-width="1.0" />` +
-        `<text y="2.2" text-anchor="middle" font-family="'Bahnschrift','Segoe UI',Arial,sans-serif" font-size="6.4" font-weight="700" fill="#FFFFFF">${p.id}</text>` +
+        `<circle r="6.4" fill="${p.color}" stroke="#FFFFFF" stroke-width="1.15" />` +
+        `<text y="2.5" text-anchor="middle" font-family="'Bahnschrift','Segoe UI',Arial,sans-serif" font-size="7.4" font-weight="700" fill="#FFFFFF">${p.id}</text>` +
         `</g>`
     )
     .join('');
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="World map with 34 numbered global news locations">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="World map with 22 numbered global news locations">
   <rect width="${width}" height="${height}" fill="#CDE0EC" />
   ${land}
   ${leaders}
