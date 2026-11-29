@@ -77,22 +77,42 @@ const CONTINENT_POLYGONS = [
   [[167, -45.5], [173.8, -41.2], [171, -44.5], [168, -46.6]],
 ];
 
-// Curated visual fan-out anchors for Europe/Middle East so ZERO pins overlap
+// Curated visual fan-out anchors so all 34 pins stay separated and continent-faithful
 const DISPLAY_ANCHORS = Object.freeze({
-  1: [-15.0, 41.0], // Spain
-  2: [66.0, 29.0], // Hormuz / OPEC+
-  5: [21.0, -4.0], // Uganda / DRC Ebola
-  6: [5.0, 62.0], // EU Euro 7 / Brussels
-  7: [11.0, 46.5], // Switzerland
-  8: [28.0, 32.5], // Gaza / UN
-  9: [41.0, 18.0], // Saudi / Pakistan
-  10: [37.0, 52.0], // Ukraine
-  11: [21.0, 60.0], // ICC The Hague
-  12: [1.5, 37.5], // Valencia MotoGP (West Med, NOT Africa)
-  17: [79.0, 39.0], // Afghanistan / Asia
-  18: [36.0, 2.5], // South Sudan / East Africa
-  19: [-11.0, 55.0], // London / Bologna sport
-  20: [56.0, 14.0], // Doha / Qatar
+  1: [-19.0, 42.5], // Spain
+  2: [66.0, 26.0], // Hormuz / OPEC+
+  3: [128.0, 21.0], // Taiwan
+  4: [-82.0, 28.0], // Florida / NASA NG-25
+  5: [21.0, -7.0], // Uganda / DRC
+  6: [3.0, 62.0], // Brussels Euro 7
+  7: [10.0, 50.0], // Switzerland
+  8: [47.0, 50.0], // Ukraine east
+  9: [33.0, 59.0], // Kyiv
+  10: [18.0, 66.0], // ICC The Hague
+  11: [0.5, 39.5], // Valencia (West Med, NOT Africa)
+  12: [22.0, 31.0], // UN / Gaza
+  13: [40.0, 35.5], // West Bank
+  14: [42.0, 18.5], // Saudi / Pakistan
+  15: [58.0, 11.5], // Doha
+  16: [144.0, 36.0], // Japan / Asia trade
+  17: [116.0, 44.0], // Beijing
+  18: [96.0, 20.0], // Bangladesh
+  19: [72.0, 43.0], // Afghanistan
+  20: [80.0, 25.0], // India / BRICS+
+  21: [144.0, -37.0], // Victoria Australia
+  22: [174.0, -42.0], // New Zealand
+  23: [162.0, -10.0], // Solomon Islands
+  24: [31.0, 16.5], // Sudan
+  25: [2.0, 11.0], // Nigeria
+  26: [26.0, -29.0], // South Africa
+  27: [36.0, 2.0], // South Sudan
+  28: [-104.0, 18.0], // Mexico
+  29: [-84.0, -6.0], // Peru
+  30: [-58.0, -36.0], // Argentina
+  31: [-15.0, 55.5], // Twickenham London
+  32: [14.5, 40.5], // Bologna Italy
+  33: [-103.0, 42.0], // WHO US/Americas Measles
+  34: [-66.0, 46.0], // Harvard / JWST Science
 });
 
 function project(lon, lat, width, height) {
@@ -107,8 +127,8 @@ function project(lon, lat, width, height) {
 
 function separatePins(pins, width, height) {
   const arr = pins.map((p) => ({ ...p }));
-  const minDist = 16.4;
-  for (let iter = 0; iter < 90; iter += 1) {
+  const minDist = 13.3;
+  for (let iter = 0; iter < 130; iter += 1) {
     let moved = false;
     for (let i = 0; i < arr.length; i += 1) {
       for (let j = i + 1; j < arr.length; j += 1) {
@@ -118,7 +138,7 @@ function separatePins(pins, width, height) {
         const dy = b.y - a.y;
         const dist = Math.hypot(dx, dy) || 0.01;
         if (dist < minDist) {
-          const push = (minDist - dist) * 0.54;
+          const push = (minDist - dist) * 0.55;
           const nx = dx / dist;
           const ny = dy / dist;
           a.x -= nx * push;
@@ -130,17 +150,17 @@ function separatePins(pins, width, height) {
       }
     }
     for (const p of arr) {
-      p.x += (p.targetX - p.x) * 0.06;
-      p.y += (p.targetY - p.y) * 0.06;
-      p.x = Math.max(10, Math.min(width - 10, p.x));
-      p.y = Math.max(10, Math.min(height - 10, p.y));
+      p.x += (p.targetX - p.x) * 0.05;
+      p.y += (p.targetY - p.y) * 0.05;
+      p.x = Math.max(8, Math.min(width - 8, p.x));
+      p.y = Math.max(8, Math.min(height - 8, p.y));
     }
     if (!moved) break;
   }
   return arr;
 }
 
-export function buildWorldMapSvg(width = 364, height = 212) {
+export function buildWorldMapSvg(width = 390, height = 160) {
   const land = CONTINENT_POLYGONS.map((ring) => {
     const pts = ring
       .map(([lon, lat]) => {
@@ -148,7 +168,7 @@ export function buildWorldMapSvg(width = 364, height = 212) {
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       })
       .join(' ');
-    return `<polygon points="${pts}" fill="#EFE8D8" stroke="#8FA4B2" stroke-width="0.85" stroke-linejoin="round" />`;
+    return `<polygon points="${pts}" fill="#EFE8D8" stroke="#8FA4B2" stroke-width="0.75" stroke-linejoin="round" />`;
   }).join('');
 
   const allStories = [...LEAD_STORIES, ...DISPATCH_STORIES];
@@ -176,8 +196,8 @@ export function buildWorldMapSvg(width = 364, height = 212) {
     .filter((p) => Math.hypot(p.x - p.origX, p.y - p.origY) > 6.5)
     .map(
       (p) =>
-        `<line x1="${p.origX.toFixed(1)}" y1="${p.origY.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${p.color}" stroke-width="0.95" opacity="0.82" />` +
-        `<circle cx="${p.origX.toFixed(1)}" cy="${p.origY.toFixed(1)}" r="1.6" fill="${p.color}" />`
+        `<line x1="${p.origX.toFixed(1)}" y1="${p.origY.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${p.color}" stroke-width="0.8" opacity="0.78" />` +
+        `<circle cx="${p.origX.toFixed(1)}" cy="${p.origY.toFixed(1)}" r="1.4" fill="${p.color}" />`
     )
     .join('');
 
@@ -185,13 +205,13 @@ export function buildWorldMapSvg(width = 364, height = 212) {
     .map(
       (p) =>
         `<g transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})">` +
-        `<circle r="6.7" fill="${p.color}" stroke="#FFFFFF" stroke-width="1.2" />` +
-        `<text y="2.6" text-anchor="middle" font-family="'Bahnschrift','Segoe UI',Arial,sans-serif" font-size="7.6" font-weight="700" fill="#FFFFFF">${p.id}</text>` +
+        `<circle r="5.4" fill="${p.color}" stroke="#FFFFFF" stroke-width="1.0" />` +
+        `<text y="2.2" text-anchor="middle" font-family="'Bahnschrift','Segoe UI',Arial,sans-serif" font-size="6.4" font-weight="700" fill="#FFFFFF">${p.id}</text>` +
         `</g>`
     )
     .join('');
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="World map with 20 numbered global news locations">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="World map with 34 numbered global news locations">
   <rect width="${width}" height="${height}" fill="#CDE0EC" />
   ${land}
   ${leaders}
