@@ -1,4 +1,4 @@
-import { COVER_STORIES } from './stories.mjs';
+import { DISPATCH_STORIES, LEAD_STORIES } from './stories.mjs';
 
 const CONTINENT_POLYGONS = [
   // North America
@@ -77,11 +77,22 @@ const CONTINENT_POLYGONS = [
   [[167, -45.5], [173.8, -41.2], [171, -44.5], [168, -46.6]],
 ];
 
+// Curated visual fan-out anchors for Europe/Middle East so ZERO pins overlap
 const DISPLAY_ANCHORS = Object.freeze({
-  1: [-10.0, 36.0], // Spain
-  2: [53.0, 18.0], // OPEC+ / Gulf
-  5: [32.0, 38.0], // Gaza / Ukraine diplomacy
-  8: [9.0, 56.0], // Sport & EU Euro 7
+  1: [-15.0, 41.0], // Spain
+  2: [66.0, 29.0], // Hormuz / OPEC+
+  5: [21.0, -4.0], // Uganda / DRC Ebola
+  6: [5.0, 62.0], // EU Euro 7 / Brussels
+  7: [11.0, 46.5], // Switzerland
+  8: [28.0, 32.5], // Gaza / UN
+  9: [41.0, 18.0], // Saudi / Pakistan
+  10: [37.0, 52.0], // Ukraine
+  11: [21.0, 60.0], // ICC The Hague
+  12: [1.5, 37.5], // Valencia MotoGP (West Med, NOT Africa)
+  17: [79.0, 39.0], // Afghanistan / Asia
+  18: [36.0, 2.5], // South Sudan / East Africa
+  19: [-11.0, 55.0], // London / Bologna sport
+  20: [56.0, 14.0], // Doha / Qatar
 });
 
 function project(lon, lat, width, height) {
@@ -94,7 +105,42 @@ function project(lon, lat, width, height) {
   return [x, y];
 }
 
-export function buildWorldMapSvg(width = 326, height = 198) {
+function separatePins(pins, width, height) {
+  const arr = pins.map((p) => ({ ...p }));
+  const minDist = 16.4;
+  for (let iter = 0; iter < 90; iter += 1) {
+    let moved = false;
+    for (let i = 0; i < arr.length; i += 1) {
+      for (let j = i + 1; j < arr.length; j += 1) {
+        const a = arr[i];
+        const b = arr[j];
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy) || 0.01;
+        if (dist < minDist) {
+          const push = (minDist - dist) * 0.54;
+          const nx = dx / dist;
+          const ny = dy / dist;
+          a.x -= nx * push;
+          a.y -= ny * push;
+          b.x += nx * push;
+          b.y += ny * push;
+          moved = true;
+        }
+      }
+    }
+    for (const p of arr) {
+      p.x += (p.targetX - p.x) * 0.06;
+      p.y += (p.targetY - p.y) * 0.06;
+      p.x = Math.max(10, Math.min(width - 10, p.x));
+      p.y = Math.max(10, Math.min(height - 10, p.y));
+    }
+    if (!moved) break;
+  }
+  return arr;
+}
+
+export function buildWorldMapSvg(width = 364, height = 212) {
   const land = CONTINENT_POLYGONS.map((ring) => {
     const pts = ring
       .map(([lon, lat]) => {
@@ -102,21 +148,36 @@ export function buildWorldMapSvg(width = 326, height = 198) {
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       })
       .join(' ');
-    return `<polygon points="${pts}" fill="#EFE8D8" stroke="#8FA4B2" stroke-width="0.9" stroke-linejoin="round" />`;
+    return `<polygon points="${pts}" fill="#EFE8D8" stroke="#8FA4B2" stroke-width="0.85" stroke-linejoin="round" />`;
   }).join('');
 
-  const pins = COVER_STORIES.map((story) => {
+  const allStories = [...LEAD_STORIES, ...DISPATCH_STORIES];
+  const raw = allStories.map((story) => {
     const [origX, origY] = project(story.lon, story.lat, width, height);
     const custom = DISPLAY_ANCHORS[story.id];
-    const [x, y] = custom ? project(custom[0], custom[1], width, height) : [origX, origY];
-    return { id: story.id, x, y, origX, origY, color: story.color };
+    const [targetX, targetY] = custom
+      ? project(custom[0], custom[1], width, height)
+      : [origX, origY];
+    return {
+      id: story.id,
+      x: targetX,
+      y: targetY,
+      targetX,
+      targetY,
+      origX,
+      origY,
+      color: story.color,
+    };
   });
 
+  const pins = separatePins(raw, width, height);
+
   const leaders = pins
-    .filter((p) => Math.hypot(p.x - p.origX, p.y - p.origY) > 6)
+    .filter((p) => Math.hypot(p.x - p.origX, p.y - p.origY) > 6.5)
     .map(
       (p) =>
-        `<line x1="${p.origX.toFixed(1)}" y1="${p.origY.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${p.color}" stroke-width="1.3" opacity="0.85" />`
+        `<line x1="${p.origX.toFixed(1)}" y1="${p.origY.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${p.color}" stroke-width="0.95" opacity="0.82" />` +
+        `<circle cx="${p.origX.toFixed(1)}" cy="${p.origY.toFixed(1)}" r="1.6" fill="${p.color}" />`
     )
     .join('');
 
@@ -124,13 +185,13 @@ export function buildWorldMapSvg(width = 326, height = 198) {
     .map(
       (p) =>
         `<g transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})">` +
-        `<circle r="10.2" fill="${p.color}" stroke="#FFFFFF" stroke-width="1.8" />` +
-        `<text y="4.0" text-anchor="middle" font-family="'Bahnschrift','Segoe UI',Arial,sans-serif" font-size="11.6" font-weight="700" fill="#FFFFFF">${p.id}</text>` +
+        `<circle r="6.7" fill="${p.color}" stroke="#FFFFFF" stroke-width="1.2" />` +
+        `<text y="2.6" text-anchor="middle" font-family="'Bahnschrift','Segoe UI',Arial,sans-serif" font-size="7.6" font-weight="700" fill="#FFFFFF">${p.id}</text>` +
         `</g>`
     )
     .join('');
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="World map with 8 numbered stories">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="World map with 20 numbered global news locations">
   <rect width="${width}" height="${height}" fill="#CDE0EC" />
   ${land}
   ${leaders}

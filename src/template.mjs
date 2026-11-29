@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { COVER_STORIES, EDITION_META, MAP_LEGEND } from './stories.mjs';
+import {
+  DISPATCH_STORIES,
+  EDITION_META,
+  KEY_FIGURES,
+  LEAD_STORIES,
+  MAP_LEGEND,
+} from './stories.mjs';
 import { buildWorldMapSvg } from './world-map.mjs';
 
 function escapeHtml(text) {
@@ -24,55 +30,53 @@ function loadImageDataUri(assetsDir, filename) {
   }
 }
 
-function renderStoryTile(story, assetsDir) {
+function renderLeadCard(story, assetsDir) {
   const src = loadImageDataUri(assetsDir, story.imageFile);
   return `
-    <article class="story-tile" style="--accent:${story.color}">
-      <header class="tile-bar">
-        <span class="tile-region">${escapeHtml(story.region)}</span>
-        <span class="tile-num">${story.id}</span>
+    <article class="lead-card" style="--accent:${story.color}">
+      <header class="lead-bar">
+        <span class="lead-region">${escapeHtml(story.region)}</span>
+        <span class="lead-num">${story.id}</span>
       </header>
-      <div class="tile-art">
+      <div class="lead-art">
         <img src="${src}" alt="${escapeHtml(story.headline)}" />
       </div>
-      <div class="tile-copy">
-        <h2 class="tile-headline">${escapeHtml(story.headline)}</h2>
-        <p class="tile-label">${escapeHtml(story.label)}</p>
+      <div class="lead-copy">
+        <h2 class="lead-title">${escapeHtml(story.headline)}</h2>
+        <p class="lead-summary">${escapeHtml(story.summary)}</p>
       </div>
     </article>`;
 }
 
-function renderCenterMapTile() {
-  const mapSvg = buildWorldMapSvg(326, 188);
+function renderDispatchItem(story) {
+  return `
+    <article class="dispatch-item" style="--accent:${story.color}">
+      <span class="d-pin">${story.id}</span>
+      <div class="d-body">
+        <div class="d-head">
+          <span class="d-place">${escapeHtml(story.place)}</span>
+          <span class="d-title">${escapeHtml(story.headline)}</span>
+        </div>
+        <p class="d-detail">${escapeHtml(story.detail)}</p>
+      </div>
+    </article>`;
+}
+
+export function buildInfographicHtml(assetsDir) {
+  const leadsHtml = LEAD_STORIES.map((s) => renderLeadCard(s, assetsDir)).join('');
+  const dispatchesHtml = DISPATCH_STORIES.map(renderDispatchItem).join('');
+  const mapSvg = buildWorldMapSvg(364, 212);
   const legendHtml = MAP_LEGEND.map(
     (item) =>
       `<span class="legend-chip"><i style="background:${item.color}"></i>${escapeHtml(item.label)}</span>`
   ).join('');
-
-  return `
-    <section class="center-tile" aria-label="World news map for 29 November 2026">
-      <header class="center-bar">
-        <span>GLOBAL DISPATCH MAP</span>
-        <span class="gold">29 NOV 2026</span>
-      </header>
-      <div class="center-map">${mapSvg}</div>
-      <div class="center-caption">
-        <div class="center-title">8 Major Stories · 6 Regions</div>
-        <div class="center-legend">${legendHtml}</div>
-      </div>
-    </section>`;
-}
-
-export function buildInfographicHtml(assetsDir) {
-  const bySlot = new Map(COVER_STORIES.map((s) => [s.slot, s]));
-  const tiles = [];
-  for (let slot = 1; slot <= 9; slot += 1) {
-    if (slot === 5) {
-      tiles.push(renderCenterMapTile());
-    } else {
-      tiles.push(renderStoryTile(bySlot.get(slot), assetsDir));
-    }
-  }
+  const kpiHtml = KEY_FIGURES.map(
+    (k) => `
+      <div class="kpi-box" style="--kcolor:${k.color}">
+        <div class="kpi-val">${escapeHtml(k.val)}</div>
+        <div class="kpi-lbl">${escapeHtml(k.lbl)}</div>
+      </div>`
+  ).join('');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -85,233 +89,357 @@ export function buildInfographicHtml(assetsDir) {
     width: 1024px;
     height: 1024px;
     overflow: hidden;
-    background: #F6F2E9;
-    color: #101E33;
+    background: #F4EFE4;
+    color: #0E1B2D;
     font-family: 'Segoe UI', Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   .page {
     width: 1024px;
     height: 1024px;
-    padding: 9px 10px 8px;
+    padding: 8px 9px 7px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    background: #F6F2E9;
-    border: 1px solid #CFC6B2;
+    gap: 7px;
+    background: #F4EFE4;
+    border: 1px solid #C8BFA8;
   }
 
-  /* Bold Masthead — 100% legible even at 250px */
+  /* Band 1: Bold Masthead */
   .masthead {
-    height: 84px;
-    flex: 0 0 84px;
+    height: 76px;
+    flex: 0 0 76px;
     background: #101E33;
     border-top: 4px solid #C83E2B;
-    border-bottom: 3px solid #D99B26;
-    padding: 0 18px;
+    border-bottom: 2.5px solid #D99B26;
+    padding: 0 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
-  .brand-left {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
   .brand-title {
     font-family: Georgia, Cambria, 'Times New Roman', serif;
-    font-size: 42px;
+    font-size: 40px;
     font-weight: 700;
     letter-spacing: 0.04em;
     color: #FBF8F1;
     line-height: 1;
   }
   .brand-sub {
-    margin-top: 4px;
+    margin-top: 3px;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
     font-size: 11.4px;
     font-weight: 600;
-    letter-spacing: 0.07em;
+    letter-spacing: 0.06em;
     color: #ECC56B;
   }
   .date-pill {
     background: #C83E2B;
     color: #FFFFFF;
     border-left: 5px solid #F0C35A;
-    padding: 9px 16px 7px 14px;
+    padding: 8px 15px 6px 13px;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 28px;
+    font-size: 27px;
     font-weight: 700;
     letter-spacing: 0.04em;
     line-height: 1;
   }
 
-  /* 3x3 Visual Cover Grid — Every tile 328x297px, ZERO micro-text */
-  .cover-grid {
-    flex: 1;
+  /* Band 2: 6 Large Illustrated Lead Cards (2x3) */
+  .lead-grid {
+    height: 468px;
+    flex: 0 0 468px;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(3, 1fr);
-    gap: 9px;
+    grid-template-rows: repeat(2, 1fr);
+    gap: 7px;
   }
-  .story-tile {
+  .lead-card {
     background: #FFFFFF;
-    border: 1.5px solid #C6BCA7;
+    border: 1.2px solid #C6BCA7;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
-  .tile-bar {
-    height: 27px;
-    flex: 0 0 27px;
+  .lead-bar {
+    height: 22px;
+    flex: 0 0 22px;
     background: var(--accent);
     color: #FFFFFF;
-    padding: 0 10px;
+    padding: 0 9px;
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
-  .tile-region {
+  .lead-region {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 13.5px;
+    font-size: 11.4px;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.07em;
   }
-  .tile-num {
-    width: 21px;
-    height: 21px;
+  .lead-num {
+    width: 17px;
+    height: 17px;
     border-radius: 50%;
     background: #101E33;
-    border: 1.6px solid #FFFFFF;
+    border: 1.4px solid #FFFFFF;
     color: #FFFFFF;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 12px;
+    font-size: 10.2px;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
-  .tile-art {
-    height: 174px;
-    flex: 0 0 174px;
+  .lead-art {
+    height: 132px;
+    flex: 0 0 132px;
     overflow: hidden;
     background: #14253D;
   }
-  .tile-art img {
+  .lead-art img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
   }
-  .tile-copy {
+  .lead-copy {
     flex: 1;
-    padding: 7px 10px 6px;
+    padding: 6px 9px 5px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
     overflow: hidden;
   }
-  .tile-headline {
+  .lead-title {
     font-family: Georgia, Cambria, serif;
-    font-size: 21.8px;
+    font-size: 17.4px;
     font-weight: 700;
-    letter-spacing: -0.01em;
-    line-height: 1.08;
+    letter-spacing: -0.015em;
+    line-height: 1.1;
     color: #0D1B2E;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .tile-label {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    font-size: 15.2px;
-    font-weight: 700;
-    line-height: 1.2;
+  .lead-summary {
+    font-size: 12.1px;
+    font-weight: 600;
+    line-height: 1.24;
     color: #1F2F42;
   }
 
-  /* Center Map Tile */
-  .center-tile {
+  /* Band 3: Bottom Atlas + KPI Grid (left) & 14 Crisp Dispatches (right) */
+  .lower-band {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 366px 1fr;
+    gap: 7px;
+    overflow: hidden;
+  }
+  .left-col {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    overflow: hidden;
+  }
+  .map-box {
     background: #101E33;
-    border: 2px solid #D99B26;
+    border: 1.5px solid #101E33;
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
-  .center-bar {
-    height: 26px;
-    flex: 0 0 26px;
-    background: #101E33;
-    color: #FBF8F1;
-    padding: 0 10px;
+  .map-head {
+    height: 21px;
+    flex: 0 0 21px;
+    padding: 0 9px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 12.2px;
+    font-size: 10.6px;
     font-weight: 700;
     letter-spacing: 0.07em;
-  }
-  .center-bar .gold { color: #F0C35A; }
-  .center-map {
-    height: 188px;
-    flex: 0 0 188px;
-    overflow: hidden;
-    line-height: 0;
-  }
-  .center-map svg { display: block; width: 326px; height: 188px; }
-  .center-caption {
-    flex: 1;
-    background: #101E33;
-    padding: 6px 10px 6px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 6px;
-  }
-  .center-title {
-    font-family: Georgia, Cambria, serif;
-    font-size: 17px;
-    font-weight: 700;
     color: #FBF8F1;
-    text-align: center;
-    line-height: 1.1;
   }
-  .center-legend {
+  .map-head .gold { color: #F0C35A; }
+  .map-body {
+    height: 212px;
+    flex: 0 0 212px;
+    line-height: 0;
+    overflow: hidden;
+  }
+  .map-body svg { display: block; width: 364px; height: 212px; }
+  .map-legend {
+    height: 21px;
+    flex: 0 0 21px;
+    background: #101E33;
+    padding: 0 8px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 2px;
   }
   .legend-chip {
     display: inline-flex;
     align-items: center;
     gap: 3px;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 10.5px;
+    font-size: 9.6px;
     font-weight: 700;
-    letter-spacing: 0.04em;
     color: #E3EAF2;
   }
   .legend-chip i {
-    width: 8px;
-    height: 8px;
+    width: 7.5px;
+    height: 7.5px;
     border-radius: 50%;
     display: inline-block;
   }
+
+  .kpi-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 6px;
+  }
+  .kpi-box {
+    background: #FFFFFF;
+    border: 1.2px solid #C6BCA7;
+    border-top: 3.5px solid var(--kcolor);
+    padding: 6px 9px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    overflow: hidden;
+  }
+  .kpi-val {
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--kcolor);
+  }
+  .kpi-lbl {
+    font-size: 11.4px;
+    font-weight: 700;
+    line-height: 1.18;
+    color: #1F2F42;
+  }
+
+  /* Right Column: 14 Crisp 2-Line Global Dispatches (2 cols x 7 rows) */
+  .dispatch-panel {
+    background: #FFFFFF;
+    border: 1.2px solid #C6BCA7;
+    border-top: 3.5px solid #101E33;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .dispatch-header {
+    height: 22px;
+    flex: 0 0 22px;
+    background: #EDE7D9;
+    border-bottom: 1px solid #D2C8B3;
+    padding: 0 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #101E33;
+  }
+  .dispatch-grid {
+    flex: 1;
+    padding: 5px 8px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(7, 1fr);
+    column-gap: 9px;
+    row-gap: 4px;
+    overflow: hidden;
+  }
+  .dispatch-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+    border-bottom: 1px dotted #DBD2C0;
+    padding-bottom: 2px;
+    overflow: hidden;
+  }
+  .dispatch-item:nth-last-child(-n+2) {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+  .d-pin {
+    flex: 0 0 19px;
+    height: 19px;
+    border-radius: 50%;
+    background: var(--accent);
+    color: #FFFFFF;
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 10.4px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 2px;
+  }
+  .d-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .d-head {
+    display: flex;
+    align-items: baseline;
+    gap: 5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .d-place {
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 10.2px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .d-title {
+    font-family: Georgia, Cambria, serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0D1B2E;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .d-detail {
+    font-size: 11.1px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: #2A3A4D;
+  }
+
+  /* Band 4: Clean Wire Colophon */
   .footer {
-    height: 18px;
-    flex: 0 0 18px;
-    border-top: 1px solid #CFC6B2;
+    height: 16px;
+    flex: 0 0 16px;
+    border-top: 1px solid #C8BFA8;
     display: flex;
     align-items: center;
     justify-content: center;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
     font-size: 10px;
     font-weight: 700;
-    letter-spacing: 0.05em;
-    color: #384757;
+    letter-spacing: 0.06em;
+    color: #364556;
   }
 </style>
 </head>
@@ -325,7 +453,29 @@ export function buildInfographicHtml(assetsDir) {
       <div class="date-pill">${escapeHtml(EDITION_META.dateLabel)}</div>
     </header>
 
-    <section class="cover-grid">${tiles.join('')}</section>
+    <section class="lead-grid">${leadsHtml}</section>
+
+    <section class="lower-band">
+      <div class="left-col">
+        <div class="map-box">
+          <div class="map-head">
+            <span>GLOBAL DISPATCH MAP</span>
+            <span class="gold">20 LOCATIONS · 6 CONTINENTS</span>
+          </div>
+          <div class="map-body">${mapSvg}</div>
+          <div class="map-legend">${legendHtml}</div>
+        </div>
+        <div class="kpi-grid">${kpiHtml}</div>
+      </div>
+
+      <section class="dispatch-panel">
+        <header class="dispatch-header">
+          <span>AROUND THE WORLD · CONFIRMED &amp; LIVE DISPATCHES</span>
+          <span>PINS 7–20</span>
+        </header>
+        <div class="dispatch-grid">${dispatchesHtml}</div>
+      </section>
+    </section>
 
     <footer class="footer">${escapeHtml(EDITION_META.footerLine)}</footer>
   </main>

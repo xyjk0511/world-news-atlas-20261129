@@ -4,7 +4,7 @@
 [![rank](https://make.fun/badge/news-image-20261129/xyjk0511/world-news-atlas-20261129/rank.svg)](https://make.fun/bounty/news-image-20261129/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261129)
 [![reward](https://make.fun/badge/news-image-20261129/xyjk0511/world-news-atlas-20261129/reward.svg)](https://make.fun/bounty/news-image-20261129?utm_source=github&utm_medium=readme&utm_campaign=news-image-20261129)
 
-An Economist/Monocle-inspired 3×3 visual front-page poster summing up **Sunday, 29 November 2026** in a single deterministic 1024×1024 lossless PNG: 8 major illustrated global stories across 6 world regions framed around a central 8-pin geolocated world map, engineered for crisp legibility at both 1024px and 300px thumbnail scale.
+An Economist/Monocle-inspired editorial world-news poster summing up **Sunday, 29 November 2026** in a single deterministic 1024×1024 lossless PNG: 20 verified global stories across all 6 continents — pairing 6 illustrated lead dispatches, 4 continental KPI callouts, a 20-pin geolocated world map, and 14 crisp global wire dispatches engineered for dual-scale legibility at both 1024px and 300px thumbnail resolution.
 
 ## Run it
 
