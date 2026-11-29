@@ -1,4 +1,4 @@
-import { BRIEF_STORIES, FEATURE_STORIES } from './stories.mjs';
+import { COVER_STORIES } from './stories.mjs';
 
 const CONTINENT_POLYGONS = [
   // North America
@@ -15,17 +15,14 @@ const CONTINENT_POLYGONS = [
     [-52, 60], [-42, 61], [-32, 68], [-20, 75], [-24, 80], [-45, 81],
     [-60, 78], [-55, 70], [-52, 64],
   ],
-  // Cuba
-  [[-84.5, 22], [-79, 23], [-74.5, 20.5], [-77, 19.8], [-82, 21.5]],
   // South America
   [
     [-78, 9], [-72, 11], [-62, 10], [-50, 1], [-35, -6], [-39, -15],
     [-42, -23], [-52, -33], [-58, -38], [-65, -43], [-68, -54], [-74, -52],
     [-73, -40], [-71, -30], [-71, -18], [-81, -5], [-79, 2],
   ],
-  // UK & Ireland
+  // UK
   [[-5.5, 50], [1.6, 51.2], [1.2, 53.5], [-2, 58.5], [-5.5, 58], [-5, 54]],
-  [[-10, 51.6], [-6.2, 52.1], [-6.2, 55.1], [-9.6, 54.4]],
   // Continental Europe
   [
     [-9.2, 37], [-9.2, 43], [-2, 43.4], [-4.5, 48.2], [2, 51], [8, 54],
@@ -60,20 +57,13 @@ const CONTINENT_POLYGONS = [
     [166, 70], [140, 73], [110, 74], [85, 73], [60, 69], [58, 54],
     [48, 46], [41, 41],
   ],
-  // Sri Lanka
-  [[80, 9.8], [81.8, 7.5], [80.5, 6], [79.8, 7.8]],
-  // Taiwan
-  [[120.2, 22], [121.8, 22.8], [122, 25.2], [120.8, 25]],
   // Japan
   [
     [130, 31], [132, 33], [136, 34], [140, 35.5], [141, 39], [145, 44],
     [141, 45], [139.5, 40], [135.5, 36], [130, 33.5],
   ],
-  // Philippines
-  [[120, 14], [122.5, 18], [123.5, 13], [126, 7], [122.5, 6.5], [120, 12]],
-  // Indonesia & New Guinea
+  // SE Asia islands
   [[95.5, 5.5], [105.5, -5.8], [103, -5.5], [97, 2]],
-  [[106, -6.2], [114.5, -8.2], [114, -7], [106.5, -6]],
   [[109, 1], [117, 6.8], [119, 1], [116, -3.5], [111, -3]],
   [[131, -2], [141, -3], [150, -10], [146, -9.5], [138, -8], [133, -4]],
   // Australia
@@ -82,20 +72,16 @@ const CONTINENT_POLYGONS = [
     [153, -27], [150, -37], [141, -38], [135, -34], [129, -32], [115, -34],
     [113, -26],
   ],
-  // Tasmania
-  [[144.8, -40.8], [148.2, -41.2], [147, -43.5], [145, -42.8]],
   // New Zealand
   [[172.8, -34.5], [178, -37.8], [175.2, -41.5], [174, -39.5]],
   [[167, -45.5], [173.8, -41.2], [171, -44.5], [168, -46.6]],
 ];
 
-// Gentle visual display anchors for the 3 closely spaced European pins (1, 8, 12)
-const PIN_DISPLAY_ANCHORS = Object.freeze({
-  1: [-9.0, 35.5], // Spain
-  2: [49.0, 21.5], // OPEC+ / Riyadh
-  4: [31.5, 34.0], // Gaza / Ukraine diplomacy
-  8: [12.0, 52.0], // EU Euro 7
-  12: [-6.0, 56.5], // London / Bologna sport
+const DISPLAY_ANCHORS = Object.freeze({
+  1: [-10.0, 36.0], // Spain
+  2: [53.0, 18.0], // OPEC+ / Gulf
+  5: [32.0, 38.0], // Gaza / Ukraine diplomacy
+  8: [9.0, 56.0], // Sport & EU Euro 7
 });
 
 function project(lon, lat, width, height) {
@@ -108,21 +94,7 @@ function project(lon, lat, width, height) {
   return [x, y];
 }
 
-export function buildWorldMapSvg(width = 434, height = 278) {
-  const graticule = [];
-  for (let lat = -30; lat <= 60; lat += 30) {
-    const [, y] = project(0, lat, width, height);
-    graticule.push(
-      `<line x1="0" y1="${y.toFixed(1)}" x2="${width}" y2="${y.toFixed(1)}" stroke="#B7CBD7" stroke-width="0.65" stroke-dasharray="2,3" />`
-    );
-  }
-  for (let lon = -120; lon <= 150; lon += 45) {
-    const [x] = project(lon, 0, width, height);
-    graticule.push(
-      `<line x1="${x.toFixed(1)}" y1="0" x2="${x.toFixed(1)}" y2="${height}" stroke="#B7CBD7" stroke-width="0.65" stroke-dasharray="2,3" />`
-    );
-  }
-
+export function buildWorldMapSvg(width = 326, height = 198) {
   const land = CONTINENT_POLYGONS.map((ring) => {
     const pts = ring
       .map(([lon, lat]) => {
@@ -130,13 +102,12 @@ export function buildWorldMapSvg(width = 434, height = 278) {
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       })
       .join(' ');
-    return `<polygon points="${pts}" fill="#EFE8D8" stroke="#96A9B5" stroke-width="0.85" stroke-linejoin="round" />`;
+    return `<polygon points="${pts}" fill="#EFE8D8" stroke="#8FA4B2" stroke-width="0.9" stroke-linejoin="round" />`;
   }).join('');
 
-  const allStories = [...FEATURE_STORIES, ...BRIEF_STORIES];
-  const pins = allStories.map((story) => {
+  const pins = COVER_STORIES.map((story) => {
     const [origX, origY] = project(story.lon, story.lat, width, height);
-    const custom = PIN_DISPLAY_ANCHORS[story.id];
+    const custom = DISPLAY_ANCHORS[story.id];
     const [x, y] = custom ? project(custom[0], custom[1], width, height) : [origX, origY];
     return { id: story.id, x, y, origX, origY, color: story.color };
   });
@@ -145,8 +116,7 @@ export function buildWorldMapSvg(width = 434, height = 278) {
     .filter((p) => Math.hypot(p.x - p.origX, p.y - p.origY) > 6)
     .map(
       (p) =>
-        `<line x1="${p.origX.toFixed(1)}" y1="${p.origY.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${p.color}" stroke-width="1.15" opacity="0.85" />` +
-        `<circle cx="${p.origX.toFixed(1)}" cy="${p.origY.toFixed(1)}" r="2.2" fill="${p.color}" />`
+        `<line x1="${p.origX.toFixed(1)}" y1="${p.origY.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${p.color}" stroke-width="1.3" opacity="0.85" />`
     )
     .join('');
 
@@ -154,15 +124,14 @@ export function buildWorldMapSvg(width = 434, height = 278) {
     .map(
       (p) =>
         `<g transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})">` +
-        `<circle r="9.2" fill="${p.color}" stroke="#FFFFFF" stroke-width="1.6" />` +
-        `<text y="3.6" text-anchor="middle" font-family="'Bahnschrift','Segoe UI',Arial,sans-serif" font-size="10.2" font-weight="700" fill="#FFFFFF">${p.id}</text>` +
+        `<circle r="10.2" fill="${p.color}" stroke="#FFFFFF" stroke-width="1.8" />` +
+        `<text y="4.0" text-anchor="middle" font-family="'Bahnschrift','Segoe UI',Arial,sans-serif" font-size="11.6" font-weight="700" fill="#FFFFFF">${p.id}</text>` +
         `</g>`
     )
     .join('');
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="World map with 12 numbered news locations">
-  <rect width="${width}" height="${height}" fill="#D6E5EE" />
-  ${graticule.join('')}
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="World map with 8 numbered stories">
+  <rect width="${width}" height="${height}" fill="#CDE0EC" />
   ${land}
   ${leaders}
   ${markers}
