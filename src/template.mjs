@@ -53,13 +53,8 @@ function renderDispatchItem(story) {
   return `
     <article class="dispatch-item" style="--accent:${story.color}">
       <span class="d-pin">${story.id}</span>
-      <div class="d-body">
-        <div class="d-head">
-          <span class="d-place">${escapeHtml(story.place)}</span>
-          <span class="d-title">${escapeHtml(story.headline)}</span>
-        </div>
-        <p class="d-detail">${escapeHtml(story.detail)}</p>
-      </div>
+      <span class="d-place">${escapeHtml(story.place)}</span>
+      <span class="d-title">${escapeHtml(story.headline)}</span>
     </article>`;
 }
 
@@ -161,14 +156,14 @@ export function buildInfographicHtml(assetsDir) {
     padding: 0 10px;
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: 10px;
   }
   .utc-badge {
     flex: 0 0 auto;
     background: #D99B26;
     color: #101E33;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 10.8px;
+    font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.06em;
     padding: 2px 7px;
@@ -190,12 +185,12 @@ export function buildInfographicHtml(assetsDir) {
   }
   .utc-time {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11.4px;
+    font-size: 12px;
     font-weight: 700;
     color: #F2C96B;
   }
   .utc-lbl {
-    font-size: 11px;
+    font-size: 11.6px;
     font-weight: 600;
     color: #F7FAFD;
   }
@@ -228,7 +223,7 @@ export function buildInfographicHtml(assetsDir) {
   }
   .lead-region {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11.2px;
+    font-size: 11.4px;
     font-weight: 700;
     letter-spacing: 0.07em;
   }
@@ -239,15 +234,15 @@ export function buildInfographicHtml(assetsDir) {
     background: rgba(255, 255, 255, 0.25);
     color: #FFFFFF;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 10.6px;
+    font-size: 10.8px;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
   .lead-art {
-    height: 120px;
-    flex: 0 0 120px;
+    height: 116px;
+    flex: 0 0 116px;
     overflow: hidden;
     background: #E8E1D1;
     border-bottom: 1px solid #DDD4C1;
@@ -269,7 +264,7 @@ export function buildInfographicHtml(assetsDir) {
   }
   .lead-title {
     font-family: Georgia, Cambria, 'Times New Roman', serif;
-    font-size: 17px;
+    font-size: 17.5px;
     font-weight: 700;
     line-height: 1.12;
     color: #0B192C;
@@ -277,13 +272,13 @@ export function buildInfographicHtml(assetsDir) {
     overflow: hidden;
   }
   .lead-summary {
-    font-size: 11.9px;
-    font-weight: 500;
+    font-size: 12.7px;
+    font-weight: 600;
     line-height: 1.24;
-    color: #1A2B40;
+    color: #16263A;
   }
 
-  /* Band 4: Bottom 2-Column Powerhouse (Map+KPIs | 16 Crisp Dispatches) */
+  /* Band 4: Bottom 2-Column Powerhouse (Map+KPIs | 16 Full-Width Single-Line Bold Dispatches) */
   .lower-band {
     flex: 1 1 auto;
     min-height: 0;
@@ -306,8 +301,8 @@ export function buildInfographicHtml(assetsDir) {
     overflow: hidden;
   }
   .panel-hdr {
-    height: 21px;
-    flex: 0 0 21px;
+    height: 22px;
+    flex: 0 0 22px;
     background: #101E33;
     color: #FBF8F1;
     padding: 0 9px;
@@ -315,13 +310,13 @@ export function buildInfographicHtml(assetsDir) {
     align-items: center;
     justify-content: space-between;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11px;
+    font-size: 11.2px;
     font-weight: 700;
     letter-spacing: 0.08em;
   }
   .panel-sub {
     color: #ECC56B;
-    font-size: 10px;
+    font-size: 10.2px;
   }
   .map-wrap {
     flex: 1 1 auto;
@@ -346,7 +341,7 @@ export function buildInfographicHtml(assetsDir) {
     align-items: center;
     gap: 3px;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 9.8px;
+    font-size: 10px;
     font-weight: 700;
     color: #162438;
   }
@@ -378,17 +373,17 @@ export function buildInfographicHtml(assetsDir) {
   }
   .kpi-val {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 23px;
+    font-size: 24px;
     font-weight: 700;
     line-height: 1;
     color: var(--kcolor);
     letter-spacing: 0.01em;
   }
   .kpi-lbl {
-    font-size: 11px;
-    font-weight: 600;
-    line-height: 1.2;
-    color: #18293E;
+    font-size: 11.6px;
+    font-weight: 700;
+    line-height: 1.18;
+    color: #142438;
   }
   .kpi-bar {
     height: 6px;
@@ -402,7 +397,7 @@ export function buildInfographicHtml(assetsDir) {
     border-radius: 2px;
   }
 
-  /* Right Column: 16 Spacious High-Contrast Dispatches (2x8) */
+  /* Right Column: 16 Full-Width Single-Line Bold Headlines (ZERO fine print!) */
   .dispatch-panel {
     background: #FFFFFF;
     border: 1.2px solid #C6BCA7;
@@ -411,80 +406,61 @@ export function buildInfographicHtml(assetsDir) {
     overflow: hidden;
     min-height: 0;
   }
-  .dispatch-grid {
+  .dispatch-list {
     flex: 1 1 auto;
     min-height: 0;
-    padding: 5px 10px 5px;
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(8, 1fr);
-    column-gap: 12px;
-    row-gap: 2px;
+    grid-template-rows: repeat(16, 1fr);
   }
   .dispatch-item {
     display: flex;
     align-items: center;
-    gap: 6px;
-    border-bottom: 1px solid #EAE4D7;
-    padding: 2px 0;
+    gap: 7px;
+    padding: 0 9px;
+    border-bottom: 1px solid #EBE5D8;
+    background: #FFFFFF;
     min-width: 0;
     overflow: hidden;
   }
-  .dispatch-item:nth-last-child(-n+2) {
+  .dispatch-item:nth-child(even) {
+    background: #FAF7F0;
+  }
+  .dispatch-item:last-child {
     border-bottom: none;
   }
   .d-pin {
-    flex: 0 0 18px;
-    width: 18px;
-    height: 18px;
+    flex: 0 0 19px;
+    width: 19px;
+    height: 19px;
     border-radius: 50%;
     background: var(--accent);
     color: #FFFFFF;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 10px;
+    font-size: 10.6px;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
-  .d-body {
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-  .d-head {
-    display: flex;
-    align-items: baseline;
-    gap: 5px;
-    white-space: nowrap;
-    overflow: hidden;
-  }
   .d-place {
-    flex: 0 0 auto;
+    flex: 0 0 74px;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 10.2px;
+    font-size: 11.2px;
     font-weight: 700;
     letter-spacing: 0.04em;
     color: var(--accent);
+    white-space: nowrap;
   }
   .d-title {
     flex: 1 1 auto;
     min-width: 0;
-    font-family: Georgia, Cambria, 'Times New Roman', serif;
-    font-size: 12.6px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 13.4px;
     font-weight: 700;
     color: #0B192C;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-  }
-  .d-detail {
-    font-size: 11px;
-    font-weight: 500;
-    line-height: 1.18;
-    color: #1D2D40;
   }
 
   /* Band 5: Clean Wire-Sources Footer */
@@ -497,7 +473,7 @@ export function buildInfographicHtml(assetsDir) {
     align-items: center;
     justify-content: space-between;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 9.8px;
+    font-size: 10px;
     font-weight: 600;
     letter-spacing: 0.05em;
     color: #2B3B4E;
@@ -527,7 +503,7 @@ export function buildInfographicHtml(assetsDir) {
       ${leadsHtml}
     </section>
 
-    <section class="lower-band" aria-label="World dispatch map, key figures, and 16 global dispatches">
+    <section class="lower-band" aria-label="World dispatch map, key figures, and 16 bold single-line dispatches">
       <div class="left-col">
         <div class="map-box">
           <div class="panel-hdr">
@@ -545,7 +521,7 @@ export function buildInfographicHtml(assetsDir) {
           <span>GLOBAL DISPATCHES · ALL 6 CONTINENTS</span>
           <span class="panel-sub">PINS 7–22 · CONFIRMED 29 NOV</span>
         </div>
-        <div class="dispatch-grid">${dispatchesHtml}</div>
+        <div class="dispatch-list">${dispatchesHtml}</div>
       </div>
     </section>
 

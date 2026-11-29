@@ -3,7 +3,7 @@ export const EDITION_META = Object.freeze({
   dateLabel: 'SUNDAY, 29 NOVEMBER 2026',
   subLabel: 'MAKE.FUN DAILY EDITION · 29 NOV 2026 · 22 SETTLED STORIES ACROSS ALL 6 CONTINENTS',
   footerLine:
-    'SOURCES: REUTERS · AP · BBC · THE GUARDIAN · EL PAÍS · AL JAZEERA · SWISS FSO · NASA · OPEC · UN · FIA · SKY SPORTS',
+    'SOURCES: REUTERS · AP · BBC · GUARDIAN · EL PAÍS · AL JAZEERA · SWISS FSO · NASA · OPEC · UN · FIA · SKY SPORTS',
 });
 
 export const REGION_COLORS = Object.freeze({
@@ -21,8 +21,8 @@ export const UTC_TIMELINE = Object.freeze([
   { time: '11:00', label: 'Swiss 54.3%' },
   { time: '14:00', label: 'OPEC+ Defer' },
   { time: '15:47', label: 'NASA NG-25' },
-  { time: '18:00', label: 'F1 & France 40–34' },
-  { time: '19:00', label: 'Spain Exit Poll' },
+  { time: '18:00', label: 'F1 & France' },
+  { time: '19:00', label: 'Spain Poll' },
 ]);
 
 export const LEAD_STORIES = Object.freeze([
@@ -34,7 +34,7 @@ export const LEAD_STORIES = Object.freeze([
     lon: -3.7,
     imageFile: 'hero_spain_swiss.jpg',
     headline: 'Right Edges Spain; Swiss Vote',
-    summary: 'Exit polls give PP+Vox 175–184 seats (176 maj.); Swiss back arms ease (54.3%) & fireworks ban.',
+    summary: 'PP+Vox poll 175–184 seats (176 maj.); Swiss back arms ease (54.3%).',
   },
   {
     id: 2,
@@ -44,7 +44,7 @@ export const LEAD_STORIES = Object.freeze([
     lon: 56.2,
     imageFile: 'hero_opec_energy.jpg',
     headline: 'OPEC+ Defers 2027; Hormuz',
-    summary: 'Producers pause quota talks amid Gulf war; Iran claims mines hit 2 tankers & drone hit vessel.',
+    summary: 'Quota talks paused in Gulf war; Iran claims mines hit 2 tankers.',
   },
   {
     id: 3,
@@ -54,7 +54,7 @@ export const LEAD_STORIES = Object.freeze([
     lon: 121.5,
     imageFile: 'hero_asiapacific.jpg',
     headline: 'Taiwan Repeals Nuclear Ban',
-    summary: '62% pass Referendum 22 (7.4 million Yes); DPP flips Taichung while KMT holds Taipei.',
+    summary: '62% pass Referendum 22 (7.4 million Yes); DPP flips Taichung.',
   },
   {
     id: 4,
@@ -64,7 +64,7 @@ export const LEAD_STORIES = Object.freeze([
     lon: -80.6,
     imageFile: 'hero_americas_space.jpg',
     headline: 'Falcon 9 Launches ISS Cargo',
-    summary: 'NASA NG-25 Cygnus XL lifts off 15:47 UTC from Florida; M5.0 offshore quake shakes LA.',
+    summary: 'NASA NG-25 Cygnus lifts off 15:47 UTC; M5.0 quake shakes LA.',
   },
   {
     id: 5,
@@ -74,7 +74,7 @@ export const LEAD_STORIES = Object.freeze([
     lon: 32.3,
     imageFile: 'hero_africa_health.jpg',
     headline: 'Uganda Starts Ebola mRNA Trial',
-    summary: 'DR Congo tops 12,000 cases; Sudan Nyon talks reject partition as 383K flee Kordofan.',
+    summary: 'DR Congo tops 12,000 cases; Sudan talks reject partition (383K fled).',
   },
   {
     id: 6,
@@ -84,7 +84,7 @@ export const LEAD_STORIES = Object.freeze([
     lon: 4.4,
     imageFile: 'hero_sport_climate.jpg',
     headline: 'Antonelli Wins F1; EU Euro 7',
-    summary: 'Champion wins Qatar GP by 31s over Russell & Piastri; EU brake-dust & EV caps begin.',
+    summary: 'Champ wins Qatar GP by 31s over Russell; EU brake-dust caps start.',
   },
 ]);
 
@@ -92,7 +92,7 @@ export const KEY_FIGURES = Object.freeze([
   { val: '175–184', lbl: 'Spain PP+Vox poll (176 maj.)', color: REGION_COLORS.europe, pct: 52 },
   { val: '54.3% YES', lbl: 'Swiss ease arms export rules', color: REGION_COLORS.middleEast, pct: 54 },
   { val: '62% YES', lbl: 'Taiwan repeals nuclear ban', color: REGION_COLORS.asia, pct: 62 },
-  { val: '40–34', lbl: 'France tops S. Africa final', color: REGION_COLORS.africa, pct: 80 },
+  { val: '40–34', lbl: 'France beats S. Africa final', color: REGION_COLORS.africa, pct: 80 },
 ]);
 
 export const DISPATCH_STORIES = Object.freeze([
@@ -102,8 +102,7 @@ export const DISPATCH_STORIES = Object.freeze([
     color: REGION_COLORS.europe,
     lat: 46.9,
     lon: 7.4,
-    headline: 'Fireworks Ban Wins; VAT Fails',
-    detail: '58% ban loud fireworks; 56% reject pension VAT & 57% reject tax bid.',
+    headline: '58% ban loud fireworks; 56% reject pension VAT & 57% reject tax bid',
   },
   {
     id: 8,
@@ -111,8 +110,7 @@ export const DISPATCH_STORIES = Object.freeze([
     color: REGION_COLORS.europe,
     lat: 49.5,
     lon: 33.0,
-    headline: 'Drone Barrage Kills 4; BBC Row',
-    detail: 'Kyiv downs 101/140 drones; Moscow claims 1,017; Zelensky faults Trump.',
+    headline: 'Drone barrage kills 4; Moscow claims 1,017 downed; Zelensky raps Trump',
   },
   {
     id: 9,
@@ -120,8 +118,7 @@ export const DISPATCH_STORIES = Object.freeze([
     color: REGION_COLORS.europe,
     lat: 52.1,
     lon: 4.3,
-    headline: 'ICC Duterte Trial Opens Nov 30',
-    detail: 'Court readies historic crimes-against-humanity case for ex-leader.',
+    headline: 'ICC opens historic Duterte crimes-against-humanity trial on Nov 30',
   },
   {
     id: 10,
@@ -129,8 +126,7 @@ export const DISPATCH_STORIES = Object.freeze([
     color: REGION_COLORS.europe,
     lat: 51.5,
     lon: -0.3,
-    headline: 'France Tops S. Africa 40–34',
-    detail: 'Last-play try wins Nations rugby final; Argentina beats Scotland 34–26.',
+    headline: 'France beats S. Africa 40–34 on last play; Argentina tops Scotland 34–26',
   },
   {
     id: 11,
@@ -138,8 +134,7 @@ export const DISPATCH_STORIES = Object.freeze([
     color: REGION_COLORS.europe,
     lat: 39.5,
     lon: -0.6,
-    headline: 'Fernández Wins; Márquez 2nd',
-    detail: 'Aprilia seals MotoGP Constructors’ title in Márquez farewell race.',
+    headline: 'Raúl Fernández wins MotoGP finale; 10x champ Marc Márquez retires 2nd',
   },
   {
     id: 12,
@@ -147,8 +142,7 @@ export const DISPATCH_STORIES = Object.freeze([
     color: REGION_COLORS.europe,
     lat: 44.5,
     lon: 11.3,
-    headline: 'Arsenal 2–2 City; Davis Cup 1–1',
-    detail: 'Timber (83’) rescues Arsenal draw; Italy & Spain tied in Bologna final.',
+    headline: 'Timber (83’) seals Arsenal 2–2 City; Italy & Spain 1–1 in Davis Cup final',
   },
   {
     id: 13,
@@ -156,8 +150,7 @@ export const DISPATCH_STORIES = Object.freeze([
     color: REGION_COLORS.middleEast,
     lat: 31.5,
     lon: 34.5,
-    headline: 'Nov 29 Palestinian Day Plea',
-    detail: 'UN urges winter flood aid; Israeli raid kills man in Madama; unity talks.',
+    headline: 'Nov 29 Palestinian Day aid plea; Israeli raid kills man in Madama',
   },
   {
     id: 14,
@@ -165,8 +158,7 @@ export const DISPATCH_STORIES = Object.freeze([
     color: REGION_COLORS.middleEast,
     lat: 24.7,
     lon: 46.7,
-    headline: 'Pakistani Troops Sent to Saudi',
-    detail: 'Islamabad confirms Gulf defense deployment; Doha hosts T20 final.',
+    headline: 'Islamabad confirms troops sent to Saudi Arabia; Doha hosts T20 final',
   },
   {
     id: 15,
@@ -174,8 +166,7 @@ export const DISPATCH_STORIES = Object.freeze([
     color: REGION_COLORS.asia,
     lat: 35.7,
     lon: 139.7,
-    headline: '4 Powers Dispute US Tariffs',
-    detail: 'China, India, Japan & S. Korea push back on 15–40% Section 301 list.',
+    headline: 'China, India, Japan & S. Korea dispute 15–40% US Section 301 tariffs',
   },
   {
     id: 16,
@@ -183,8 +174,7 @@ export const DISPATCH_STORIES = Object.freeze([
     color: REGION_COLORS.asia,
     lat: 34.9,
     lon: 71.1,
-    headline: 'Kunar Blast Kills 10; Dhaka 2',
-    detail: 'Afghan depot blast wounds 110; Bangladesh Hasina clashes kill 2.',
+    headline: 'Afghan Kunar blast kills 10 (110 hurt); Bangladesh Hasina clashes kill 2',
   },
   {
     id: 17,
@@ -192,8 +182,7 @@ export const DISPATCH_STORIES = Object.freeze([
     color: REGION_COLORS.oceania,
     lat: -37.8,
     lon: 145.0,
-    headline: 'Coalition Wins Victoria Polls',
-    detail: 'Jess Wilson ends 12-yr Labor rule; NZ count ties Luxon at 65 seats.',
+    headline: 'Coalition’s Jess Wilson ends 12-yr Victoria rule; NZ tied at 65 seats',
   },
   {
     id: 18,
@@ -201,8 +190,7 @@ export const DISPATCH_STORIES = Object.freeze([
     color: REGION_COLORS.oceania,
     lat: -9.4,
     lon: 160.0,
-    headline: 'Australia Security Pact Signed',
-    detail: 'Honiara bars foreign bases, replacing its 2022 Beijing security deal.',
+    headline: 'Honiara signs Australia security pact, replacing 2022 Beijing deal',
   },
   {
     id: 19,
@@ -210,8 +198,7 @@ export const DISPATCH_STORIES = Object.freeze([
     color: REGION_COLORS.africa,
     lat: 10.2,
     lon: 4.5,
-    headline: 'Bandit Raid Kills 14+ in Luma',
-    detail: 'Gunmen burn Borgu homes; South Sudan lifts emergency law for polls.',
+    headline: 'Borgu bandit raid kills 14+; South Sudan lifts emergency for polls',
   },
   {
     id: 20,
@@ -219,8 +206,7 @@ export const DISPATCH_STORIES = Object.freeze([
     color: REGION_COLORS.americas,
     lat: 19.4,
     lon: -99.1,
-    headline: 'Sheinbaum Protests DEA Line',
-    detail: 'Mexico files sovereignty complaint & expands bilateral trade with Canada.',
+    headline: 'Sheinbaum protests US DEA tip line & expands trade ties with Canada',
   },
   {
     id: 21,
@@ -228,8 +214,7 @@ export const DISPATCH_STORIES = Object.freeze([
     color: REGION_COLORS.americas,
     lat: -5.2,
     lon: -80.6,
-    headline: 'El Niño Floods Hit Coast',
-    detail: 'Heavy deluges flood coastal Piura & trigger Andean highway rescues.',
+    headline: 'Severe El Niño floods submerge coastal Piura & trigger road rescues',
   },
   {
     id: 22,
@@ -237,8 +222,7 @@ export const DISPATCH_STORIES = Object.freeze([
     color: REGION_COLORS.americas,
     lat: -34.6,
     lon: -58.4,
-    headline: 'Falklands Oil Bid Rejected',
-    detail: 'Court denies bid to halt UK drilling; YPF advances RIGI LNG plans.',
+    headline: 'Court rejects bid to halt UK Falklands oil drilling; YPF advances LNG',
   },
 ]);
 
