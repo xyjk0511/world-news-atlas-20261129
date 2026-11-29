@@ -37,17 +37,10 @@ async function runDomAudit(page) {
     const selectors = [
       '.page',
       '.masthead',
-      '.hero-card',
-      '.hero-copy',
-      '.diplomacy-card',
-      '.dark-panel',
-      '.dark-list',
-      '.region-card',
-      '.story-list',
-      '.story-item',
-      '.dark-item',
-      '.metrics-ribbon',
-      '.metric-tile',
+      '.feature-card',
+      '.feature-copy',
+      '.map-card',
+      '.brief-card',
       '.footer',
     ];
     const clipped = [];
@@ -71,7 +64,7 @@ async function runDomAudit(page) {
 
     const pageRect = document.querySelector('.page').getBoundingClientRect();
     const outOfBounds = [];
-    document.querySelectorAll('.hero-card, .region-card, .map-panel, .diplomacy-card, .dark-panel, .footer').forEach((el, idx) => {
+    document.querySelectorAll('.feature-card, .map-card, .brief-card, .footer').forEach((el, idx) => {
       const r = el.getBoundingClientRect();
       if (r.right > pageRect.right + 0.5 || r.bottom > pageRect.bottom + 0.5) {
         outOfBounds.push({
