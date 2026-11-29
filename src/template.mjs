@@ -36,7 +36,7 @@ function renderStoryTile(story, assetsDir) {
 }
 
 function renderCenterMapTile() {
-  const mapSvg = buildWorldMapSvg(326, 198);
+  const mapSvg = buildWorldMapSvg(326, 188);
   const legendHtml = MAP_LEGEND.map(
     (item) =>
       `<span class="legend-chip"><i style="background:${item.color}"></i>${escapeHtml(item.label)}</span>`
@@ -86,18 +86,18 @@ export function buildInfographicHtml(assetsDir) {
   .page {
     width: 1024px;
     height: 1024px;
-    padding: 10px;
+    padding: 9px 10px 8px;
     display: flex;
     flex-direction: column;
-    gap: 9px;
+    gap: 8px;
     background: #F6F2E9;
     border: 1px solid #CFC6B2;
   }
 
   /* Bold Masthead — 100% legible even at 250px */
   .masthead {
-    height: 86px;
-    flex: 0 0 86px;
+    height: 84px;
+    flex: 0 0 84px;
     background: #101E33;
     border-top: 4px solid #C83E2B;
     border-bottom: 3px solid #D99B26;
@@ -122,9 +122,9 @@ export function buildInfographicHtml(assetsDir) {
   .brand-sub {
     margin-top: 4px;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 12.2px;
+    font-size: 11.4px;
     font-weight: 600;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.07em;
     color: #ECC56B;
   }
   .date-pill {
@@ -185,8 +185,8 @@ export function buildInfographicHtml(assetsDir) {
     justify-content: center;
   }
   .tile-art {
-    height: 184px;
-    flex: 0 0 184px;
+    height: 176px;
+    flex: 0 0 176px;
     overflow: hidden;
     background: #14253D;
   }
@@ -247,12 +247,12 @@ export function buildInfographicHtml(assetsDir) {
   }
   .center-bar .gold { color: #F0C35A; }
   .center-map {
-    height: 198px;
-    flex: 0 0 198px;
+    height: 188px;
+    flex: 0 0 188px;
     overflow: hidden;
     line-height: 0;
   }
-  .center-map svg { display: block; width: 326px; height: 198px; }
+  .center-map svg { display: block; width: 326px; height: 188px; }
   .center-caption {
     flex: 1;
     background: #101E33;
@@ -292,6 +292,19 @@ export function buildInfographicHtml(assetsDir) {
     border-radius: 50%;
     display: inline-block;
   }
+  .footer {
+    height: 18px;
+    flex: 0 0 18px;
+    border-top: 1px solid #CFC6B2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #384757;
+  }
 </style>
 </head>
 <body>
@@ -305,6 +318,8 @@ export function buildInfographicHtml(assetsDir) {
     </header>
 
     <section class="cover-grid">${tiles.join('')}</section>
+
+    <footer class="footer">${escapeHtml(EDITION_META.footerLine)}</footer>
   </main>
 </body>
 </html>`;
