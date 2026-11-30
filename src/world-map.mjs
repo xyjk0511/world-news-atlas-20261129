@@ -87,7 +87,7 @@ function project(lon, lat, width, height) {
   return [x, y];
 }
 
-export function buildWorldMapSvg(width = 388, height = 228) {
+export function buildWorldMapSvg(width = 368, height = 204) {
   const land = CONTINENT_POLYGONS.map((ring) => {
     const pts = ring
       .map(([lon, lat]) => {
@@ -99,24 +99,24 @@ export function buildWorldMapSvg(width = 388, height = 228) {
   }).join('');
 
   const eqY = project(0, 0, width, height)[1].toFixed(1);
-  const graticule = `<line x1="0" y1="${eqY}" x2="${width}" y2="${eqY}" stroke="${PALETTE.rule}" stroke-width="0.6" stroke-dasharray="3,4" opacity="0.85" />`;
+  const graticule = `<line x1="0" y1="${eqY}" x2="${width}" y2="${eqY}" stroke="#8AA8C0" stroke-width="0.6" stroke-dasharray="3,4" opacity="0.85" />`;
 
   const callouts = MAP_CALLOUTS.map((pt) => {
     const [x, y] = project(pt.lon, pt.lat, width, height);
     const lx = x + pt.dx;
     const ly = y + pt.dy;
-    const fill = pt.accent ? PALETTE.accent : PALETTE.ink;
+    const fill = pt.color || PALETTE.navy;
     const textX = pt.align === 'end' ? lx - 3 : lx + 3;
     return `
       <g>
-        <line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${fill}" stroke-width="1.1" opacity="0.88" />
-        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.3" fill="${fill}" stroke="${PALETTE.paper}" stroke-width="1.35" />
+        <line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${fill}" stroke-width="1.2" opacity="0.9" />
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.4" fill="${fill}" stroke="#FFFFFF" stroke-width="1.4" />
         <text x="${textX.toFixed(1)}" y="${(ly - 1).toFixed(1)}" text-anchor="${pt.align}" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif" font-size="11.2" font-weight="700" fill="${PALETTE.ink}">${pt.label}</text>
-        <text x="${textX.toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="${pt.align}" font-family="'Segoe UI',Arial,sans-serif" font-size="10" font-weight="700" fill="${pt.accent ? PALETTE.accent : PALETTE.muted}">${pt.sub}</text>
+        <text x="${textX.toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="${pt.align}" font-family="'Segoe UI',Arial,sans-serif" font-size="9.8" font-weight="700" fill="${fill}">${pt.sub}</text>
       </g>`;
   }).join('');
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Clean editorial world map highlighting seven key global locations across six continents">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Clean editorial world map highlighting eight key global locations across six continents">
   <rect width="${width}" height="${height}" fill="${PALETTE.sea}" />
   ${graticule}
   ${land}

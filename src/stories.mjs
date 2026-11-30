@@ -1,23 +1,26 @@
 export const PALETTE = Object.freeze({
-  paper: '#FFFFFF',
-  paperAlt: '#F3F6FA',
-  ink: '#0B1220',
-  accent: '#C41E24',
-  navy: '#1B3A5C',
-  gold: '#FACC15',
+  canvas: '#EDF1F5',
+  card: '#FFFFFF',
+  rowAlt: '#F4F7FB',
+  navy: '#0F1F36',
+  navyMid: '#1A2F4B',
+  ink: '#091322',
   muted: '#334155',
+  border: '#C7D1DC',
+  crimson: '#C42828',
+  gold: '#F2C94C',
+  sea: '#D8E7F2',
+  land: '#A6BEAE',
+  landStroke: '#5F7A6B',
   rule: '#CBD5E1',
-  land: '#BFD0DF',
-  landStroke: '#64748B',
-  sea: '#F8FAFC',
 });
 
 export const EDITION_META = Object.freeze({
   masthead: 'THE WORLD IN ONE DAY',
+  subLabel: '28 VERIFIED STORIES · 10 REGIONS · ALL 6 CONTINENTS · FINAL EDITION',
   dayNumber: '29',
   weekday: 'SUNDAY',
   monthYear: 'NOVEMBER 2026',
-  editionLine: '34 VERIFIED STORIES · 10 REGIONS · 8 SCENES · ALL 6 CONTINENTS',
   footerSources:
     'SOURCES: SPAIN INTERIOR MINISTRY · TAIWAN CEC · OPEC · SWISS FSO · WHO · UN · NASA · FIA · ITF · REUTERS · AP',
   verifiedAt: 'FINAL EDITION · 29 NOV 2026',
@@ -34,147 +37,113 @@ export const UTC_TIMELINE = Object.freeze([
 ]);
 
 // Spain 350-seat Congress of Deputies (provisional >99% count; ~78% turnout; Sánchez conceded)
-export const SPAIN_ELECTION = Object.freeze({
-  kicker: 'SPAIN GENERAL ELECTION · PROVISIONAL (>99% COUNTED)',
-  headline: 'Spain swings right',
-  majorityThreshold: 176,
-  parties: Object.freeze([
-    { id: 'psoe', name: 'PSOE', seats: 116, bloc: 'left', color: '#C41E24' },
-    { id: 'fa', name: 'Frente Amplio', seats: 10, bloc: 'left', color: '#86375E' },
-    { id: 'other', name: 'Regional & others', seats: 38, bloc: 'other', color: '#94A3B8' },
-    { id: 'upn', name: 'UPN', seats: 2, bloc: 'right', color: '#0F766E' },
-    { id: 'pp', name: 'PP', seats: 132, bloc: 'right', color: '#1D4ED8' },
-    { id: 'vox', name: 'Vox', seats: 52, bloc: 'right', color: '#15803D' },
+export const SPAIN_SEATS = Object.freeze({
+  total: 350,
+  majority: 176,
+  rightTotal: 186,
+  segments: Object.freeze([
+    { label: 'PP 132', seats: 132, color: '#1D4ED8' },
+    { label: 'Vox 52', seats: 52, color: '#15803D' },
+    { label: 'UPN 2', seats: 2, color: '#0F766E' },
+    { label: 'PSOE 116', seats: 116, color: '#C42828' },
+    { label: 'Others 48', seats: 48, color: '#94A3B8' },
   ]),
 });
 
-export const SPAIN_TOTAL_SEATS = SPAIN_ELECTION.parties.reduce((acc, p) => acc + p.seats, 0);
-export const SPAIN_RIGHT_SEATS = SPAIN_ELECTION.parties
-  .filter((p) => p.bloc === 'right')
-  .reduce((acc, p) => acc + p.seats, 0);
-export const SPAIN_PSOE_SEATS = SPAIN_ELECTION.parties.find((p) => p.id === 'psoe')?.seats ?? 0;
-
-// Taiwan Referendum 22 (official CEC valid totals) + Local elections
-export const TAIWAN_VOTE = Object.freeze({
-  kicker: 'TAIWAN REFERENDUM 22 · FINAL (NOV 28 VOTE)',
-  headline: 'Voters back nuclear shift',
-  imageFile: 'hero_asiapacific.png',
+// Taiwan Referendum 22 (official CEC valid totals: 7,434,677 Yes vs 4,557,768 No = 61.99%)
+export const TAIWAN_TALLY = Object.freeze({
   yesVotes: 7434677,
   noVotes: 4557768,
-  note: 'Restarts need safety review; KMT holds Taipei.',
+  yesPct: (7434677 / (7434677 + 4557768)) * 100,
 });
 
-export const TAIWAN_YES_PCT =
-  (TAIWAN_VOTE.yesVotes / (TAIWAN_VOTE.yesVotes + TAIWAN_VOTE.noVotes)) * 100;
-
-export const OPEC_STORY = Object.freeze({
-  kicker: 'MIDDLE EAST · OPEC+ & HORMUZ · FINAL',
-  headline: 'OPEC+ defers 2027 quotas',
-  figure: '2027',
-  imageFile: 'hero_opec_energy.png',
-  summary: 'Output talks delayed in Gulf war; Iran claims mines hit 2 tankers.',
-});
-
-// 6 Horizontal Illustrated Scenes (3 cols x 2 rows) -> 8 total bespoke editorial illustrations
-export const ILLUSTRATED_FEATURES = Object.freeze([
+// 6 Large Illustrated Lead Cards (3x2 top half = 434px height, ultra-legible at 300px)
+export const LEAD_STORIES = Object.freeze([
   {
-    kicker: 'DR CONGO · REPORTED NOV 29',
-    imageFile: 'hero_africa_health.png',
-    headline: '6,025 Ebola deaths',
-    summary: '12,254 Bundibugyo cases; Uganda began Africa’s first mRNA trial.',
-    accent: true,
-  },
-  {
-    kicker: 'AMERICAS · 15:47 UTC',
-    imageFile: 'hero_americas_space.png',
-    headline: 'NASA NG-25; LA M5.0',
-    summary: 'Falcon 9 lifts Cygnus XL & JOINS laser weld; M5.0 hits LA.',
-    accent: false,
-  },
-  {
-    kicker: 'SWITZERLAND · FINAL',
+    id: 1,
+    region: 'EUROPE · SPAIN ELECTION',
+    color: '#1B4D7E',
     imageFile: 'hero_spain_swiss.png',
-    headline: 'Swiss 54.3% arms ease',
-    summary: 'Sales to 36 nations & 58% fireworks ban pass; VAT hike fails.',
-    accent: false,
+    headline: 'Spain Swings Right: 186/350',
+    summary: 'PP (132), Vox (52) & UPN (2) clear 176 majority on ~78% turnout; Sánchez concedes (116).',
   },
   {
-    kicker: 'F1 QATAR GP · FINAL',
+    id: 2,
+    region: 'MIDDLE EAST · ENERGY',
+    color: '#B92B27',
+    imageFile: 'hero_opec_energy.png',
+    headline: 'OPEC+ Defers 2027 Quotas',
+    summary: 'Output talks delayed amid Gulf conflict; Iran claims sea mines hit two Hormuz tankers.',
+  },
+  {
+    id: 3,
+    region: 'EAST ASIA · REFERENDUM',
+    color: '#0F766E',
+    imageFile: 'hero_asiapacific.png',
+    headline: 'Taiwan: 62% Nuclear Shift',
+    summary: '7.4M Yes vs 4.6M No (CEC final); restarts need safety review; KMT holds Taipei.',
+  },
+  {
+    id: 4,
+    region: 'AMERICAS · SPACE & QUAKE',
+    color: '#5B3E8E',
+    imageFile: 'hero_americas_space.png',
+    headline: 'NASA NG-25 Lifts 15:47 UTC',
+    summary: 'Falcon 9 launches Cygnus XL & JOINS laser weld to ISS; M5.0 quake shakes Los Angeles.',
+  },
+  {
+    id: 5,
+    region: 'AFRICA · PUBLIC HEALTH',
+    color: '#B45309',
+    imageFile: 'hero_africa_health.png',
+    headline: '6,025 Total DRC Ebola Deaths',
+    summary: '12,254 Bundibugyo cases reported Nov 29; Uganda began Africa’s first mRNA trial.',
+  },
+  {
+    id: 6,
+    region: 'GLOBAL SPORT · FINALS',
+    color: '#1E6B45',
     imageFile: 'hero_sport_climate.png',
-    headline: 'Antonelli wins by 31s',
-    summary: 'Mercedes champ takes 10th F1 win ahead of Russell & Piastri.',
-    accent: false,
-  },
-  {
-    kicker: 'OCEANIA · ELECTIONS',
-    imageFile: 'hero_oceania_victoria.png',
-    headline: 'Coalition wins Victoria',
-    summary: 'Jess Wilson Coalition wins; NZ tied 65–65; Solomons–Aus pact.',
-    accent: false,
-  },
-  {
-    kicker: 'EUROPE · UKRAINE WAR',
-    imageFile: 'hero_world_diplomacy.png',
-    headline: 'Overnight strikes kill 4',
-    summary: 'Kyiv downs 101/140 drones; Moscow claims 1,017; Zelensky raps Trump.',
-    accent: true,
+    headline: 'Antonelli +31s; France 40–34',
+    summary: 'Mercedes champ wins F1 Qatar; France beats SA at Twickenham; Italy wins Davis Cup 2–1.',
   },
 ]);
 
-export const KEY_FIGURES = Object.freeze([
-  { value: '~78%', label: 'SPAIN TURNOUT', accent: true },
-  { value: '6,025', label: 'DRC EBOLA TOLL', accent: false },
-  { value: '54.3%', label: 'SWISS ARMS EASE', accent: false },
-  { value: '15:47', label: 'NASA NG-25 UTC', accent: true },
-]);
-
+// 8 clean, non-overlapping labeled map callouts spanning all 6 continents
 export const MAP_CALLOUTS = Object.freeze([
-  { id: 'madrid', label: 'Madrid', sub: '186/350', lon: -3.7, lat: 40.4, dx: -12, dy: -16, align: 'end', accent: true },
-  { id: 'kyiv', label: 'Kyiv', sub: '101/140', lon: 30.5, lat: 50.4, dx: 8, dy: -14, align: 'start', accent: true },
-  { id: 'hormuz', label: 'Hormuz', sub: 'OPEC+', lon: 56.2, lat: 26.5, dx: 8, dy: 16, align: 'start', accent: false },
-  { id: 'taipei', label: 'Taipei', sub: '62% Yes', lon: 121.5, lat: 25.0, dx: -10, dy: -15, align: 'end', accent: false },
-  { id: 'drc', label: 'DR Congo', sub: '6,025', lon: 23.6, lat: -2.5, dx: -12, dy: 18, align: 'end', accent: true },
-  { id: 'florida', label: 'Florida', sub: 'NG-25', lon: -80.6, lat: 28.5, dx: -10, dy: -14, align: 'end', accent: false },
-  { id: 'piura', label: 'Peru', sub: 'Floods', lon: -80.6, lat: -5.2, dx: -10, dy: 16, align: 'end', accent: false },
-  { id: 'victoria', label: 'Victoria', sub: 'Coalition', lon: 145.0, lat: -37.8, dx: -10, dy: 12, align: 'end', accent: false },
+  { id: 'madrid', label: 'Madrid', sub: '186/350', lon: -3.7, lat: 40.4, dx: -12, dy: -16, align: 'end', color: '#1B4D7E' },
+  { id: 'kyiv', label: 'Kyiv', sub: '101/140', lon: 30.5, lat: 50.4, dx: 8, dy: -14, align: 'start', color: '#B92B27' },
+  { id: 'hormuz', label: 'Hormuz', sub: 'OPEC+', lon: 56.2, lat: 26.5, dx: 8, dy: 16, align: 'start', color: '#B92B27' },
+  { id: 'taipei', label: 'Taipei', sub: '62% Yes', lon: 121.5, lat: 25.0, dx: -10, dy: -15, align: 'end', color: '#0F766E' },
+  { id: 'drc', label: 'DR Congo', sub: '6,025', lon: 23.6, lat: -2.5, dx: -12, dy: 18, align: 'end', color: '#B45309' },
+  { id: 'florida', label: 'Florida', sub: 'NG-25', lon: -80.6, lat: 28.5, dx: -10, dy: -14, align: 'end', color: '#5B3E8E' },
+  { id: 'piura', label: 'Peru', sub: 'Floods', lon: -80.6, lat: -5.2, dx: -10, dy: 16, align: 'end', color: '#5B3E8E' },
+  { id: 'victoria', label: 'Victoria', sub: 'Coalition', lon: 145.0, lat: -37.8, dx: -10, dy: 12, align: 'end', color: '#1E6B45' },
 ]);
 
-// 12 ultra-crisp 13.6px BOLD single-line dispatches spanning ALL 10 regions (zero duplication)
-export const WORLD_DISPATCHES = Object.freeze([
-  { place: 'EU CLIMATE', text: 'Euro 7 emission caps for new car & van types start 00:00 UTC' },
-  { place: 'THE HAGUE', text: 'ICC opens Duterte crimes-against-humanity trial on Nov 30' },
-  { place: 'UN · GAZA', text: 'Nov 29 Palestinian Solidarity Day aid plea; fatal Madama raid' },
-  { place: 'GULF · PAK', text: 'Pakistan deploys troops to Saudi Arabia amid Houthi threats' },
-  { place: 'US · TECH', text: 'White House addresses Nvidia CEO chip security & China review' },
-  { place: 'ASIA TRADE', text: 'China, India, Japan & S. Korea dispute 15–40% US 301 tariffs' },
-  { place: 'SOUTH ASIA', text: 'Afghan Kunar blast kills 10 (110 hurt); Dhaka clashes kill 2' },
-  { place: 'AFRICA', text: 'Nigeria Borgu raid kills 14+; Sudan Nyon talks reject partition' },
-  { place: 'N. AMERICA', text: 'Mexico’s Sheinbaum protests US DEA line & expands Canada trade' },
-  { place: 'GUATEMALA', text: 'Authorities arrest retired colonel over 1982 Ixil Maya crimes' },
-  { place: 'S. AMERICA', text: 'El Niño floods inundate Peru’s Piura; emergency aid deployed' },
-  { place: 'S. ATLANTIC', text: 'Argentine court rejects bid to halt Falklands offshore oil' },
+export const MAP_LEGEND = Object.freeze([
+  { label: 'Europe', color: '#1B4D7E' },
+  { label: 'M. East', color: '#B92B27' },
+  { label: 'Asia', color: '#0F766E' },
+  { label: 'Africa', color: '#B45309' },
+  { label: 'Americas', color: '#5B3E8E' },
+  { label: 'Oceania', color: '#1E6B45' },
 ]);
 
-export const SPORT_FINALS = Object.freeze([
-  {
-    kicker: 'RUGBY · FINAL',
-    score: '40–34',
-    accent: false,
-    headline: 'France beats South Africa',
-    detail: 'Last-play Attissogbe try wins Nations Championship at Twickenham.',
-  },
-  {
-    kicker: 'DAVIS CUP · FINAL',
-    score: '2–1',
-    accent: true,
-    headline: 'Italy wins 4th straight title',
-    detail: 'Musetti & Vavassori beat Alcaraz & Granollers 6–2, 7–5 in Bologna.',
-  },
-  {
-    kicker: 'PL & MOTOGP · FINAL',
-    score: '2–2',
-    accent: false,
-    headline: 'Arsenal draw; Márquez 2nd',
-    detail: 'Timber (83’) holds Man City; Fernández wins Valencia GP finale.',
-  },
+// 14 ultra-crisp 14.2px BOLD single-line dispatches on pure white (ZERO duplication with 6 hero cards!)
+export const DISPATCH_STORIES = Object.freeze([
+  { place: 'SWITZERLAND', color: '#1B4D7E', text: '54.3% ease arms exports to 36 nations; 58% ban fireworks; VAT fails' },
+  { place: 'EU CLIMATE', color: '#1B4D7E', text: 'Euro 7 emission caps for new car & van types start 00:00 UTC' },
+  { place: 'UKRAINE', color: '#B92B27', text: 'Overnight strikes kill 4; Kyiv downs 101/140; Zelensky raps Trump' },
+  { place: 'THE HAGUE', color: '#1B4D7E', text: 'ICC opens Rodrigo Duterte crimes-against-humanity trial on Nov 30' },
+  { place: 'UN · GAZA', color: '#B92B27', text: 'Nov 29 Palestinian Solidarity Day aid plea; fatal Madama raid' },
+  { place: 'GULF · PAK', color: '#B92B27', text: 'Pakistan deploys troops to Saudi Arabia amid Houthi & Gulf risk' },
+  { place: 'US · TECH', color: '#5B3E8E', text: 'White House addresses Nvidia CEO chip security & China review' },
+  { place: 'ASIA TRADE', color: '#0F766E', text: 'China, India, Japan & S. Korea dispute 15–40% US 301 tariffs' },
+  { place: 'SOUTH ASIA', color: '#0F766E', text: 'Afghan Kunar blast kills 10 (110 hurt); Dhaka clashes kill 2' },
+  { place: 'OCEANIA', color: '#1E6B45', text: 'Coalition wins Victoria; NZ tied 65–65; Australia–Solomons pact' },
+  { place: 'AFRICA', color: '#B45309', text: 'Nigeria Borgu raid kills 14+; Sudan Nyon talks reject partition' },
+  { place: 'N. AMERICA', color: '#5B3E8E', text: 'Mexico’s Sheinbaum protests US DEA line & expands Canada trade' },
+  { place: 'LATIN AM.', color: '#5B3E8E', text: 'Peru Piura floods; Guatemala 1982 war arrest; Falklands oil' },
+  { place: 'SPORT', color: '#1E6B45', text: 'Arsenal 2–2 Man City (83’); Fernández wins Valencia GP, Márquez 2nd' },
 ]);

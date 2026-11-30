@@ -1,20 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildHemicycleSvg } from './hemicycle.mjs';
 import {
+  DISPATCH_STORIES,
   EDITION_META,
-  ILLUSTRATED_FEATURES,
-  KEY_FIGURES,
-  OPEC_STORY,
+  LEAD_STORIES,
+  MAP_LEGEND,
   PALETTE,
-  SPAIN_ELECTION,
-  SPAIN_PSOE_SEATS,
-  SPAIN_RIGHT_SEATS,
-  SPORT_FINALS,
-  TAIWAN_VOTE,
-  TAIWAN_YES_PCT,
+  SPAIN_SEATS,
+  TAIWAN_TALLY,
   UTC_TIMELINE,
-  WORLD_DISPATCHES,
 } from './stories.mjs';
 import { buildWorldMapSvg } from './world-map.mjs';
 
@@ -39,73 +33,56 @@ function loadImageDataUri(assetsDir, filename) {
   }
 }
 
+function renderLeadCard(story, assetsDir) {
+  const src = loadImageDataUri(assetsDir, story.imageFile);
+  return `
+    <article class="lead-card" style="--accent:${story.color}">
+      <header class="lead-bar">
+        <span class="lead-region">${escapeHtml(story.region)}</span>
+        <span class="lead-num">${story.id}</span>
+      </header>
+      <div class="lead-art">
+        <img src="${src}" alt="${escapeHtml(story.headline)}" />
+      </div>
+      <div class="lead-copy">
+        <h2 class="lead-title">${escapeHtml(story.headline)}</h2>
+        <p class="lead-summary">${escapeHtml(story.summary)}</p>
+      </div>
+    </article>`;
+}
+
+function renderDispatchItem(story) {
+  return `
+    <article class="dispatch-item" style="--accent:${story.color}">
+      <span class="d-dot"></span>
+      <span class="d-place">${escapeHtml(story.place)}</span>
+      <span class="d-title">${escapeHtml(story.text)}</span>
+    </article>`;
+}
+
 export function buildInfographicHtml(assetsDir) {
-  const hemicycleSvg = buildHemicycleSvg(382, 134);
-  const worldMapSvg = buildWorldMapSvg(364, 198);
-
-  const ppSeats = SPAIN_ELECTION.parties.find((p) => p.id === 'pp')?.seats ?? 0;
-  const voxSeats = SPAIN_ELECTION.parties.find((p) => p.id === 'vox')?.seats ?? 0;
-  const upnSeats = SPAIN_ELECTION.parties.find((p) => p.id === 'upn')?.seats ?? 0;
-
-  const spainLegendHtml = SPAIN_ELECTION.parties
-    .map(
-      (p) =>
-        `<span class="party-chip"><i style="background:${p.color}"></i>${escapeHtml(p.name)} <b>${p.seats}</b></span>`
-    )
-    .join('');
-
+  const leadsHtml = LEAD_STORIES.map((s) => renderLeadCard(s, assetsDir)).join('');
   const timelineHtml = UTC_TIMELINE.map(
     (t) =>
-      `<span class="utc-item"><b class="utc-time">${escapeHtml(t.time)}</b> ${escapeHtml(t.label)}</span>`
+      `<div class="utc-item"><span class="utc-time">${escapeHtml(t.time)}</span><span class="utc-lbl">${escapeHtml(t.label)}</span></div>`
+  ).join('');
+  const dispatchesHtml = DISPATCH_STORIES.map(renderDispatchItem).join('');
+  const mapSvg = buildWorldMapSvg(368, 200);
+  const legendHtml = MAP_LEGEND.map(
+    (item) =>
+      `<span class="legend-chip"><i style="background:${item.color}"></i>${escapeHtml(item.label)}</span>`
   ).join('');
 
-  const taiwanYesWidth = TAIWAN_YES_PCT.toFixed(2);
-  const taiwanYesDisplay = `${Math.round(TAIWAN_YES_PCT)}%`;
-  const taiwanImg = loadImageDataUri(assetsDir, TAIWAN_VOTE.imageFile);
-  const opecImg = loadImageDataUri(assetsDir, OPEC_STORY.imageFile);
-
-  const featuresHtml = ILLUSTRATED_FEATURES.map((f) => {
-    const src = loadImageDataUri(assetsDir, f.imageFile);
-    return `
-      <article class="feat-card">
-        <div class="feat-art"><img src="${src}" alt="${escapeHtml(f.headline)}" /></div>
-        <div class="feat-copy">
-          <div class="kicker ${f.accent ? 'is-accent' : ''}">${escapeHtml(f.kicker)}</div>
-          <h3 class="feat-head">${escapeHtml(f.headline)}</h3>
-          <p class="feat-body">${escapeHtml(f.summary)}</p>
-        </div>
-      </article>`;
-  }).join('');
-
-  const keyFiguresHtml = KEY_FIGURES.map(
-    (k) => `
-      <div class="kpi-cell">
-        <div class="kpi-val ${k.accent ? 'is-accent' : ''}">${escapeHtml(k.value)}</div>
-        <div class="kpi-lbl">${escapeHtml(k.label)}</div>
-      </div>`
-  ).join('');
-
-  const dispatchesHtml = WORLD_DISPATCHES.map(
-    (d) => `
-      <div class="disp-row">
-        <span class="disp-place">${escapeHtml(d.place)}</span>
-        <span class="disp-text">${escapeHtml(d.text)}</span>
-      </div>`
-  ).join('');
-
-  const sportsHtml = SPORT_FINALS.map(
-    (s) => `
-      <article class="sport-col">
-        <div class="kicker">${escapeHtml(s.kicker)}</div>
-        <div class="sport-row">
-          <div class="sport-score ${s.accent ? 'is-accent' : ''}">${escapeHtml(s.score)}</div>
-          <div class="sport-copy">
-            <h3 class="sport-head">${escapeHtml(s.headline)}</h3>
-            <p class="sport-body">${escapeHtml(s.detail)}</p>
-          </div>
-        </div>
-      </article>`
-  ).join('');
+  // True proportional 350-seat stacked bar for Spain Congress (exact 176/350 = 50.29% majority tick)
+  const spainBarHtml = SPAIN_SEATS.segments
+    .map(
+      (seg) =>
+        `<span class="seg" style="width:${((seg.seats / SPAIN_SEATS.total) * 100).toFixed(2)}%;background:${seg.color}"></span>`
+    )
+    .join('');
+  const spainMajLeft = ((SPAIN_SEATS.majority / SPAIN_SEATS.total) * 100).toFixed(2);
+  const taiwanYesWidth = TAIWAN_TALLY.yesPct.toFixed(2);
+  const taiwanYesRound = Math.round(TAIWAN_TALLY.yesPct);
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -118,7 +95,7 @@ export function buildInfographicHtml(assetsDir) {
     width: 1024px;
     height: 1024px;
     overflow: hidden;
-    background: ${PALETTE.paper};
+    background: ${PALETTE.canvas};
     color: ${PALETTE.ink};
     font-family: 'Segoe UI', Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
@@ -126,59 +103,49 @@ export function buildInfographicHtml(assetsDir) {
   .page {
     width: 1024px;
     height: 1024px;
-    padding: 12px 18px 10px;
+    padding: 8px 10px 7px;
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    background: ${PALETTE.paper};
+    gap: 6px;
+    background: ${PALETTE.canvas};
   }
-  .kicker {
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 10.6px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    color: ${PALETTE.navy};
-    text-transform: uppercase;
-    line-height: 1.1;
-  }
-  .kicker.is-accent { color: ${PALETTE.accent}; }
 
-  /* Band 1: Pure White High-Contrast Broadsheet Masthead (66px) */
+  /* Band 1: Iconic Deep Navy Masthead + Proven 40/40 Crimson Date Badge (68px) */
   .masthead {
-    height: 66px;
-    flex: 0 0 66px;
+    height: 68px;
+    flex: 0 0 68px;
+    background: ${PALETTE.navy};
+    border-top: 4px solid ${PALETTE.crimson};
+    border-bottom: 2px solid ${PALETTE.gold};
+    padding: 0 14px;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
-    padding-top: 3px;
-    padding-bottom: 5px;
-    border-top: 4px solid ${PALETTE.ink};
-    border-bottom: 2px solid ${PALETTE.ink};
   }
-  .mast-left { display: flex; flex-direction: column; gap: 2px; }
-  .mast-title {
+  .brand-left { display: flex; flex-direction: column; gap: 3px; }
+  .brand-title {
     font-family: Georgia, Cambria, 'Times New Roman', serif;
-    font-size: 42px;
+    font-size: 37px;
     font-weight: 700;
-    letter-spacing: -0.015em;
-    line-height: 0.92;
-    color: ${PALETTE.ink};
+    letter-spacing: 0.025em;
+    color: #FFFFFF;
+    line-height: 1;
   }
-  .mast-sub {
+  .brand-sub {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
     font-size: 11.4px;
     font-weight: 700;
     letter-spacing: 0.07em;
-    color: ${PALETTE.navy};
+    color: ${PALETTE.gold};
   }
-  .mast-date {
+  .date-badge {
     display: flex;
     align-items: center;
     gap: 10px;
-    background: ${PALETTE.accent};
+    background: ${PALETTE.crimson};
     color: #FFFFFF;
+    border-left: 5px solid ${PALETTE.gold};
     padding: 5px 14px 4px 12px;
-    border-left: 5px solid ${PALETTE.ink};
   }
   .date-num {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
@@ -206,27 +173,26 @@ export function buildInfographicHtml(assetsDir) {
     line-height: 1;
   }
 
-  /* Band 2: Bold 29 Nov UTC Chronology Strip (24px) */
+  /* Band 2: Bold 300px-Legible Sunday UTC Chronology Strip (30px) */
   .utc-strip {
-    height: 24px;
-    flex: 0 0 24px;
-    background: ${PALETTE.ink};
-    color: #FFFFFF;
+    height: 30px;
+    flex: 0 0 30px;
+    background: ${PALETTE.navyMid};
     padding: 0 10px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 8px;
+    gap: 10px;
   }
   .utc-badge {
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 10.6px;
-    font-weight: 700;
-    letter-spacing: 0.07em;
-    color: ${PALETTE.ink};
+    flex: 0 0 auto;
     background: ${PALETTE.gold};
-    padding: 1.5px 6px;
-    white-space: nowrap;
+    color: ${PALETTE.navy};
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border-radius: 2px;
   }
   .utc-track {
     flex: 1 1 auto;
@@ -236,311 +202,271 @@ export function buildInfographicHtml(assetsDir) {
     gap: 6px;
     min-width: 0;
   }
-  .utc-item {
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11.4px;
-    font-weight: 700;
-    color: #FFFFFF;
-    white-space: nowrap;
-  }
+  .utc-item { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
   .utc-time {
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
     color: ${PALETTE.gold};
-    font-weight: 700;
-    margin-right: 2px;
   }
+  .utc-lbl { font-size: 11.8px; font-weight: 700; color: #FFFFFF; }
 
-  /* Band 3: Hero Lead (572px Spain) + Illustrated Co-Leads (400px Taiwan & OPEC+) (238px) */
-  .hero-band {
-    height: 238px;
-    flex: 0 0 238px;
-    display: grid;
-    grid-template-columns: 572px 400px;
-    column-gap: 16px;
-    padding-bottom: 6px;
-    border-bottom: 2px solid ${PALETTE.ink};
-  }
-  .lead-col {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding-right: 12px;
-    border-right: 1.5px solid ${PALETTE.rule};
-  }
-  .lead-headline {
-    font-family: Georgia, Cambria, 'Times New Roman', serif;
-    font-size: 46px;
-    font-weight: 700;
-    line-height: 0.96;
-    letter-spacing: -0.02em;
-    color: ${PALETTE.ink};
-    margin-top: 1px;
-  }
-  .lead-visual {
-    display: grid;
-    grid-template-columns: 174px 1fr;
-    column-gap: 6px;
-    align-items: end;
-  }
-  .lead-stat-block { display: flex; flex-direction: column; gap: 2px; padding-bottom: 2px; }
-  .big-seats {
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 72px;
-    font-weight: 700;
-    line-height: 0.86;
-    color: ${PALETTE.ink};
-    letter-spacing: -0.03em;
-  }
-  .big-seats-lbl {
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11.8px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: ${PALETTE.accent};
-  }
-  .lead-deck { font-size: 12.2px; font-weight: 700; line-height: 1.2; color: ${PALETTE.ink}; }
-  .hemicycle-wrap svg { display: block; width: 382px; height: 134px; }
-  .party-legend {
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 2px 6px;
-    padding-top: 3px;
-    border-top: 1px solid ${PALETTE.rule};
-    font-size: 10.6px;
-    font-weight: 600;
-    color: ${PALETTE.ink};
-  }
-  .party-chip { display: inline-flex; align-items: center; gap: 3.5px; white-space: nowrap; }
-  .party-chip i { width: 7.5px; height: 7.5px; border-radius: 50%; display: inline-block; }
-
-  .secondary-col { display: flex; flex-direction: column; justify-content: space-between; }
-  .sec-story { display: flex; flex-direction: column; gap: 2px; }
-  .sec-story + .sec-story { padding-top: 6px; border-top: 1.5px solid ${PALETTE.rule}; }
-  .sec-head {
-    font-family: Georgia, Cambria, 'Times New Roman', serif;
-    font-size: 19.5px;
-    font-weight: 700;
-    line-height: 1.05;
-    color: ${PALETTE.ink};
-  }
-  .co-grid {
-    display: grid;
-    grid-template-columns: 1fr 114px;
-    gap: 9px;
-    align-items: center;
-    margin-top: 1px;
-  }
-  .co-copy { display: flex; flex-direction: column; gap: 2px; }
-  .tw-stat-row { display: flex; align-items: baseline; gap: 6px; }
-  .tw-pct {
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 34px;
-    font-weight: 700;
-    line-height: 0.88;
-    color: ${PALETTE.ink};
-  }
-  .tw-yes {
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 13px;
-    font-weight: 700;
-    color: ${PALETTE.accent};
-    letter-spacing: 0.03em;
-  }
-  .tw-bar-wrap { display: flex; flex-direction: column; gap: 1.5px; }
-  .tw-bar { height: 8px; width: 100%; background: ${PALETTE.rule}; position: relative; overflow: hidden; }
-  .tw-bar-fill { height: 100%; background: ${PALETTE.ink}; }
-  .tw-bar-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 1.5px; background: #FFFFFF; }
-  .tw-bar-meta {
-    display: flex;
-    justify-content: space-between;
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 10px;
-    font-weight: 700;
-    color: ${PALETTE.muted};
-  }
-  .sec-note { font-size: 12px; font-weight: 700; line-height: 1.18; color: ${PALETTE.ink}; }
-  .opec-year {
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 30px;
-    font-weight: 700;
-    line-height: 0.88;
-    color: ${PALETTE.accent};
-  }
-  .co-art {
-    width: 114px;
-    height: 70px;
-    border: 1px solid ${PALETTE.rule};
-    border-top: 2.5px solid ${PALETTE.ink};
-    overflow: hidden;
-  }
-  .co-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-  /* Band 4: 3x2 Bespoke Illustrated Global Scenes (190px -> 6 scenes + 2 above = 8 scenes total!) */
-  .feat-band {
-    height: 190px;
-    flex: 0 0 190px;
+  /* Band 3: 6 Large Illustrated Lead Cards (3x2 = 434px, iconic 300px visual poster!) */
+  .lead-grid {
+    height: 434px;
+    flex: 0 0 434px;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(2, 1fr);
-    gap: 8px 12px;
-    padding-bottom: 7px;
-    border-bottom: 2px solid ${PALETTE.ink};
+    gap: 7px;
   }
-  .feat-card {
-    display: grid;
-    grid-template-columns: 114px 1fr;
-    gap: 8px;
-    align-items: stretch;
-    padding-right: 8px;
-    border-right: 1px solid ${PALETTE.rule};
+  .lead-card {
+    background: ${PALETTE.card};
+    border: 1.2px solid ${PALETTE.border};
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
   }
-  .feat-card:nth-child(3n) { padding-right: 0; border-right: none; }
-  .feat-art {
-    width: 114px;
-    height: 100%;
-    border: 1px solid ${PALETTE.rule};
-    border-top: 2.5px solid ${PALETTE.ink};
-    overflow: hidden;
+  .lead-bar {
+    height: 22px;
+    flex: 0 0 22px;
+    background: var(--accent);
+    color: #FFFFFF;
+    padding: 0 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
-  .feat-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .feat-copy {
+  .lead-region {
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 11.4px;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+  }
+  .lead-num {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.25);
+    color: #FFFFFF;
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 10.8px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lead-art {
+    height: 118px;
+    flex: 0 0 118px;
+    overflow: hidden;
+    background: #E2E8F0;
+    border-bottom: 1px solid ${PALETTE.border};
+  }
+  .lead-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .lead-copy {
+    flex: 1 1 auto;
+    padding: 5px 10px 5px;
     display: flex;
     flex-direction: column;
     justify-content: center;
-    gap: 2px;
-    min-width: 0;
-    overflow: hidden;
+    gap: 3px;
+    background: ${PALETTE.card};
   }
-  .feat-head {
+  .lead-title {
     font-family: Georgia, Cambria, 'Times New Roman', serif;
-    font-size: 15.2px;
+    font-size: 17.8px;
     font-weight: 700;
-    line-height: 1.05;
+    line-height: 1.1;
     color: ${PALETTE.ink};
     white-space: nowrap;
     overflow: hidden;
   }
-  .feat-body {
-    font-size: 12.2px;
+  .lead-summary {
+    font-size: 12.8px;
     font-weight: 700;
-    line-height: 1.18;
-    color: ${PALETTE.ink};
+    line-height: 1.22;
+    color: #16263A;
   }
 
-  /* Band 5: World Map + 4-Stat KPI Strip (372px) & 12 Bold Regional Dispatches (604px) (348px) */
-  .mid-band {
-    height: 348px;
-    flex: 0 0 348px;
+  /* Band 4: Lower 2-Column Powerhouse (Map + True Proportional Charts | 14 Bold Pure-White Dispatches) */
+  .lower-band {
+    flex: 1 1 auto;
+    min-height: 0;
     display: grid;
     grid-template-columns: 372px 1fr;
-    column-gap: 12px;
-    padding-bottom: 7px;
-    border-bottom: 2px solid ${PALETTE.ink};
+    gap: 7px;
   }
-  .map-col {
+  .left-col {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 5px;
-    padding-right: 10px;
-    border-right: 1.5px solid ${PALETTE.rule};
+    gap: 6px;
+    min-height: 0;
   }
-  .map-frame {
-    height: 202px;
-    flex: 0 0 202px;
-    border: 1px solid ${PALETTE.rule};
-    background: ${PALETTE.sea};
+  .map-box {
+    flex: 0 0 245px;
+    background: ${PALETTE.card};
+    border: 1.2px solid ${PALETTE.border};
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-hdr {
+    height: 22px;
+    flex: 0 0 22px;
+    background: ${PALETTE.navy};
+    color: #FFFFFF;
+    padding: 0 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 11.2px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .panel-sub { color: ${PALETTE.gold}; font-size: 10.4px; }
+  .map-wrap {
+    flex: 1 1 auto;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
+    background: ${PALETTE.sea};
   }
-  .map-frame svg { display: block; width: 364px; height: 198px; }
-  .kpi-block {
-    flex: 1 1 auto;
+  .map-wrap svg { display: block; width: 368px; height: 200px; }
+  .map-legend {
+    height: 19px;
+    flex: 0 0 19px;
+    background: ${PALETTE.rowAlt};
+    border-top: 1px solid ${PALETTE.border};
+    padding: 0 8px;
     display: flex;
-    flex-direction: column;
+    align-items: center;
     justify-content: space-between;
-    gap: 4px;
   }
+  .legend-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    color: ${PALETTE.ink};
+  }
+  .legend-chip i { width: 7.5px; height: 7.5px; border-radius: 50%; display: inline-block; }
+
+  /* 2x2 Honest Data & Stat Tiles (ZERO fake progress bars!) */
   .kpi-grid {
     flex: 1 1 auto;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     grid-template-rows: repeat(2, 1fr);
-    gap: 5px;
+    gap: 6px;
   }
-  .kpi-cell {
-    background: ${PALETTE.paperAlt};
-    border: 1px solid ${PALETTE.rule};
-    border-left: 3px solid ${PALETTE.ink};
-    padding: 4px 8px;
+  .kpi-box {
+    background: ${PALETTE.card};
+    border: 1.2px solid ${PALETTE.border};
+    border-top: 3px solid var(--kcolor);
+    padding: 6px 8px 5px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
+    justify-content: space-between;
   }
+  .kpi-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
   .kpi-val {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 24px;
+    font-size: 25px;
     font-weight: 700;
-    line-height: 0.95;
-    color: ${PALETTE.ink};
+    line-height: 0.92;
+    color: var(--kcolor);
   }
-  .kpi-val.is-accent { color: ${PALETTE.accent}; }
+  .kpi-tag {
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 9.8px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: ${PALETTE.muted};
+  }
   .kpi-lbl {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 10.6px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: ${PALETTE.ink};
+  }
+  .true-bar {
+    height: 9px;
+    width: 100%;
+    display: flex;
+    position: relative;
+    background: #DCE3EC;
+    overflow: hidden;
+  }
+  .true-bar .seg { height: 100%; display: block; }
+  .true-tick {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #FFFFFF;
+    box-shadow: 0 0 0 0.6px #091322;
+  }
+  .kpi-sub {
     font-size: 10px;
     font-weight: 700;
-    letter-spacing: 0.05em;
     color: ${PALETTE.muted};
-    margin-top: 1px;
+    line-height: 1.1;
+    white-space: nowrap;
   }
 
-  .disp-col {
+  /* Pure White Ultra-Bold 14-Row Dispatch Ledger */
+  .dispatch-panel {
+    background: ${PALETTE.card};
+    border: 1.2px solid ${PALETTE.border};
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    overflow: hidden;
     min-width: 0;
   }
-  .disp-hdr {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    padding-bottom: 3px;
-    border-bottom: 2px solid ${PALETTE.ink};
-  }
-  .disp-list {
+  .dispatch-list {
     flex: 1 1 auto;
     display: grid;
-    grid-template-rows: repeat(12, 1fr);
+    grid-template-rows: repeat(14, 1fr);
     min-width: 0;
   }
-  .disp-row {
+  .dispatch-item {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 0 6px;
+    gap: 7px;
+    padding: 0 9px;
     border-bottom: 1px solid #E2E8F0;
     min-width: 0;
     overflow: hidden;
+    background: ${PALETTE.card};
   }
-  .disp-row:nth-child(even) { background: ${PALETTE.paperAlt}; }
-  .disp-row:last-child { border-bottom: none; }
-  .disp-place {
-    flex: 0 0 78px;
+  .dispatch-item:nth-child(even) { background: ${PALETTE.rowAlt}; }
+  .dispatch-item:last-child { border-bottom: none; }
+  .d-dot {
+    flex: 0 0 7px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .d-place {
+    flex: 0 0 82px;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11.8px;
+    font-size: 11.6px;
     font-weight: 700;
     letter-spacing: 0.04em;
-    color: ${PALETTE.accent};
+    color: var(--accent);
     white-space: nowrap;
   }
-  .disp-text {
+  .d-title {
     flex: 1 1 auto;
     min-width: 0;
-    font-size: 13.8px;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    font-size: 14px;
     font-weight: 700;
     color: ${PALETTE.ink};
     white-space: nowrap;
@@ -548,49 +474,12 @@ export function buildInfographicHtml(assetsDir) {
     text-overflow: ellipsis;
   }
 
-  /* Band 6: 3 Settled Sport Finals (84px) */
-  .sport-band {
-    height: 84px;
-    flex: 0 0 84px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    padding-bottom: 6px;
-    border-bottom: 2px solid ${PALETTE.ink};
-  }
-  .sport-col {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 0 11px;
-    border-right: 1.5px solid ${PALETTE.rule};
-  }
-  .sport-col:first-child { padding-left: 0; }
-  .sport-col:last-child { padding-right: 0; border-right: none; }
-  .sport-row { display: flex; align-items: flex-start; gap: 9px; }
-  .sport-score {
-    flex: 0 0 auto;
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 36px;
-    font-weight: 700;
-    line-height: 0.9;
-    color: ${PALETTE.ink};
-    letter-spacing: -0.02em;
-  }
-  .sport-score.is-accent { color: ${PALETTE.accent}; }
-  .sport-copy { display: flex; flex-direction: column; gap: 2px; }
-  .sport-head {
-    font-family: Georgia, Cambria, 'Times New Roman', serif;
-    font-size: 15.8px;
-    font-weight: 700;
-    line-height: 1.06;
-    color: ${PALETTE.ink};
-  }
-  .sport-body { font-size: 12.2px; font-weight: 700; line-height: 1.16; color: ${PALETTE.ink}; }
-
-  /* Band 7: Minimal Editorial Footer (16px) */
+  /* Band 5: Clean Editorial Footer (17px) */
   .footer {
-    height: 16px;
-    flex: 0 0 16px;
+    height: 17px;
+    flex: 0 0 17px;
+    border-top: 1.2px solid ${PALETTE.border};
+    padding: 2px 2px 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -600,17 +489,17 @@ export function buildInfographicHtml(assetsDir) {
     letter-spacing: 0.05em;
     color: ${PALETTE.muted};
   }
-  .footer-right { color: ${PALETTE.ink}; }
+  .footer-right { color: ${PALETTE.ink}; font-weight: 700; }
 </style>
 </head>
 <body>
   <main class="page">
     <header class="masthead">
-      <div class="mast-left">
-        <h1 class="mast-title">${escapeHtml(EDITION_META.masthead)}</h1>
-        <p class="mast-sub">${escapeHtml(EDITION_META.editionLine)}</p>
+      <div class="brand-left">
+        <h1 class="brand-title">${escapeHtml(EDITION_META.masthead)}</h1>
+        <p class="brand-sub">${escapeHtml(EDITION_META.subLabel)}</p>
       </div>
-      <div class="mast-date">
+      <div class="date-badge">
         <span class="date-num">${escapeHtml(EDITION_META.dayNumber)}</span>
         <div class="date-stack">
           <span class="date-day">${escapeHtml(EDITION_META.weekday)}</span>
@@ -619,89 +508,81 @@ export function buildInfographicHtml(assetsDir) {
       </div>
     </header>
 
-    <section class="utc-strip" aria-label="29 November 2026 UTC chronology">
+    <section class="utc-strip" aria-label="Sunday 29 November UTC chronology">
       <span class="utc-badge">29 NOV UTC</span>
       <div class="utc-track">${timelineHtml}</div>
     </section>
 
-    <section class="hero-band" aria-label="Spain election lead, Taiwan referendum, and OPEC+">
-      <div class="lead-col">
-        <div>
-          <div class="kicker is-accent">${escapeHtml(SPAIN_ELECTION.kicker)}</div>
-          <h2 class="lead-headline">${escapeHtml(SPAIN_ELECTION.headline)}</h2>
-        </div>
-        <div class="lead-visual">
-          <div class="lead-stat-block">
-            <div class="big-seats">${SPAIN_RIGHT_SEATS}</div>
-            <div class="big-seats-lbl">RIGHT BLOC (176 MAJ.)</div>
-            <p class="lead-deck">PP ${ppSeats}, Vox ${voxSeats} &amp; UPN ${upnSeats} clear majority; Sánchez concedes (${SPAIN_PSOE_SEATS}).</p>
-          </div>
-          <div class="hemicycle-wrap">${hemicycleSvg}</div>
-        </div>
-        <div class="party-legend">${spainLegendHtml}</div>
-      </div>
+    <section class="lead-grid" aria-label="Six illustrated global lead stories">
+      ${leadsHtml}
+    </section>
 
-      <div class="secondary-col">
-        <article class="sec-story">
-          <div class="kicker">${escapeHtml(TAIWAN_VOTE.kicker)}</div>
-          <h2 class="sec-head">${escapeHtml(TAIWAN_VOTE.headline)}</h2>
-          <div class="co-grid">
-            <div class="co-copy">
-              <div class="tw-stat-row">
-                <span class="tw-pct">${taiwanYesDisplay}</span>
-                <span class="tw-yes">YES (7.4M vs 4.6M)</span>
-              </div>
-              <div class="tw-bar-wrap">
-                <div class="tw-bar">
-                  <div class="tw-bar-fill" style="width:${taiwanYesWidth}%"></div>
-                  <div class="tw-bar-mid"></div>
-                </div>
-              </div>
-              <p class="sec-note">${escapeHtml(TAIWAN_VOTE.note)}</p>
+    <section class="lower-band" aria-label="World dispatch map, verified charts, and 14 bold single-line dispatches">
+      <div class="left-col">
+        <div class="map-box">
+          <div class="panel-hdr">
+            <span>GLOBAL DISPATCH MAP</span>
+            <span class="panel-sub">ALL 6 CONTINENTS</span>
+          </div>
+          <div class="map-wrap">${mapSvg}</div>
+          <div class="map-legend">${legendHtml}</div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box" style="--kcolor:#1B4D7E">
+            <div class="kpi-top">
+              <span class="kpi-val">186/350</span>
+              <span class="kpi-tag">176 MAJ.</span>
             </div>
-            <div class="co-art"><img src="${taiwanImg}" alt="Taiwan nuclear referendum and energy" /></div>
-          </div>
-        </article>
-
-        <article class="sec-story">
-          <div class="kicker is-accent">${escapeHtml(OPEC_STORY.kicker)}</div>
-          <h2 class="sec-head">${escapeHtml(OPEC_STORY.headline)}</h2>
-          <div class="co-grid">
-            <div class="co-copy">
-              <span class="opec-year">${escapeHtml(OPEC_STORY.figure)}</span>
-              <p class="sec-note">${escapeHtml(OPEC_STORY.summary)}</p>
+            <div class="kpi-lbl">SPAIN RIGHT BLOC (&gt;99%)</div>
+            <div class="true-bar">
+              ${spainBarHtml}
+              <span class="true-tick" style="left:${spainMajLeft}%"></span>
             </div>
-            <div class="co-art"><img src="${opecImg}" alt="OPEC+ and Hormuz energy" /></div>
+            <div class="kpi-sub">PP 132 · Vox 52 · UPN 2; PSOE 116</div>
           </div>
-        </article>
-      </div>
-    </section>
 
-    <section class="feat-band" aria-label="Six bespoke illustrated global scenes">
-      ${featuresHtml}
-    </section>
+          <div class="kpi-box" style="--kcolor:#0F766E">
+            <div class="kpi-top">
+              <span class="kpi-val">${taiwanYesRound}% YES</span>
+              <span class="kpi-tag">CEC FINAL</span>
+            </div>
+            <div class="kpi-lbl">TAIWAN NUCLEAR VOTE</div>
+            <div class="true-bar">
+              <span class="seg" style="width:${taiwanYesWidth}%;background:#0F766E"></span>
+              <span class="seg" style="width:${(100 - TAIWAN_TALLY.yesPct).toFixed(2)}%;background:#94A3B8"></span>
+              <span class="true-tick" style="left:50%"></span>
+            </div>
+            <div class="kpi-sub">7.4M Yes (62%) vs 4.6M No (38%)</div>
+          </div>
 
-    <section class="mid-band" aria-label="World map, key figures, and 12 global dispatches">
-      <div class="map-col">
-        <div class="kicker">GLOBAL DISPATCH MAP · 10 REGIONS</div>
-        <div class="map-frame">${worldMapSvg}</div>
-        <div class="kpi-block">
-          <div class="kicker is-accent">KEY FIGURES · 29 NOVEMBER 2026</div>
-          <div class="kpi-grid">${keyFiguresHtml}</div>
+          <div class="kpi-box" style="--kcolor:#B45309">
+            <div class="kpi-top">
+              <span class="kpi-val">6,025</span>
+              <span class="kpi-tag">NOV 29</span>
+            </div>
+            <div class="kpi-lbl">DRC EBOLA TOTAL DEATHS</div>
+            <div class="kpi-sub">12,254 cases · Uganda mRNA trial</div>
+          </div>
+
+          <div class="kpi-box" style="--kcolor:#1E6B45">
+            <div class="kpi-top">
+              <span class="kpi-val">40–34 · 2–1</span>
+              <span class="kpi-tag">FINALS</span>
+            </div>
+            <div class="kpi-lbl">RUGBY &amp; DAVIS CUP</div>
+            <div class="kpi-sub">Twickenham win · Italy 4th title</div>
+          </div>
         </div>
       </div>
 
-      <div class="disp-col">
-        <div class="disp-hdr">
-          <span class="kicker">WORLD DISPATCHES · ALL 6 CONTINENTS</span>
-          <span class="kicker is-accent">12 REGIONAL BRIEFS</span>
+      <div class="dispatch-panel">
+        <div class="panel-hdr">
+          <span>WORLD DISPATCHES · 10 REGIONS</span>
+          <span class="panel-sub">14 VERIFIED BRIEFS · 29 NOV</span>
         </div>
-        <div class="disp-list">${dispatchesHtml}</div>
+        <div class="dispatch-list">${dispatchesHtml}</div>
       </div>
-    </section>
-
-    <section class="sport-band" aria-label="Three final sport results">
-      ${sportsHtml}
     </section>
 
     <footer class="footer">
