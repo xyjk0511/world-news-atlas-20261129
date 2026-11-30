@@ -16,7 +16,7 @@ export const EDITION_META = Object.freeze({
   dayNumber: '29',
   weekday: 'SUNDAY',
   monthYear: 'NOVEMBER 2026',
-  editionLine: 'MAKE.FUN DAILY EDITION · 24 VERIFIED STORIES · ALL 6 CONTINENTS',
+  editionLine: 'MAKE.FUN DAILY EDITION · 20 VERIFIED STORIES · ALL 6 CONTINENTS',
   footerSources:
     'SOURCES: SPAIN INTERIOR MINISTRY · TAIWAN CEC · OPEC · SWISS FSO · WHO · UN · NASA · FIA · ITF · REUTERS · AP',
   verifiedAt: 'FINAL EDITION · 29 NOV 2026',
@@ -115,20 +115,18 @@ export const MAP_CALLOUTS = Object.freeze([
   { id: 'victoria', label: 'Victoria', sub: 'Coalition', lon: 145.0, lat: -37.8, dx: -12, dy: 14, align: 'end', accent: false },
 ]);
 
-// 12 crisp, bold 13.0px single-line dispatches spanning ALL 6 continents
+// 10 ultra-crisp 14.0px BOLD single-line dispatches spanning ALL 6 continents
 export const WORLD_DISPATCHES = Object.freeze([
-  { place: 'UKRAINE', text: 'Drone strikes kill 4; Moscow claims 1,017 downed; Zelensky raps Trump' },
-  { place: 'THE HAGUE', text: 'ICC opens historic Duterte crimes-against-humanity trial on Nov 30' },
-  { place: 'UN · GAZA', text: 'Nov 29 Palestinian Day aid plea; Israeli raid kills man in Madama' },
-  { place: 'SAUDI · PAK', text: 'Islamabad confirms troops deployed to Saudi Arabia amid Gulf risk' },
-  { place: 'ASIA TRADE', text: 'China, India, Japan & S. Korea dispute 15–40% US Section 301 tariffs' },
-  { place: 'SOUTH ASIA', text: 'Afghan Kunar blast kills 10 (110 hurt); Bangladesh clashes kill 2' },
-  { place: 'AUSTRALIA', text: 'Coalition’s Jess Wilson ends 12-yr Victoria rule; NZ tied at 65 seats' },
-  { place: 'SOLOMONS', text: 'Honiara signs Australia security pact, replacing 2022 Beijing deal' },
-  { place: 'NIGERIA', text: 'Borgu bandit raid kills 14+; South Sudan lifts emergency for polls' },
-  { place: 'SUDAN', text: 'Nyon talks in Switzerland reject partition as 383K flee Kordofan' },
-  { place: 'MEXICO · US', text: 'Sheinbaum protests US DEA tip line & expands trade with Canada' },
-  { place: 'S. AMERICA', text: 'El Niño floods hit Peru’s Piura; court rejects Falklands oil halt' },
+  { place: 'UKRAINE', text: 'Drone strikes kill 4; Moscow claims 1,017; Zelensky raps Trump' },
+  { place: 'THE HAGUE', text: 'ICC opens Duterte crimes-against-humanity trial on Nov 30' },
+  { place: 'UN · GAZA', text: 'Nov 29 Palestinian Day aid plea; fatal raid in Madama' },
+  { place: 'SAUDI · PAK', text: 'Islamabad confirms troops sent to Saudi Arabia in Gulf risk' },
+  { place: 'ASIA TRADE', text: 'China, India, Japan & S. Korea dispute 15–40% US tariffs' },
+  { place: 'SOUTH ASIA', text: 'Afghan Kunar blast kills 10 (110 hurt); Dhaka clashes kill 2' },
+  { place: 'OCEANIA', text: 'Coalition wins Victoria; NZ tied at 65; Solomons–Australia pact' },
+  { place: 'AFRICA', text: 'Nigeria Borgu raid kills 14+; Sudan Nyon talks reject partition' },
+  { place: 'MEXICO · US', text: 'Sheinbaum protests US DEA line & expands Canada trade' },
+  { place: 'S. AMERICA', text: 'El Niño floods hit Peru’s Piura; Falklands oil halt rejected' },
 ]);
 
 export const SPORT_FINALS = Object.freeze([

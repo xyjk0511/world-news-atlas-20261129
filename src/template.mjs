@@ -40,7 +40,7 @@ function loadImageDataUri(assetsDir, filename) {
 
 export function buildInfographicHtml(assetsDir) {
   const hemicycleSvg = buildHemicycleSvg(388, 150);
-  const worldMapSvg = buildWorldMapSvg(388, 220);
+  const worldMapSvg = buildWorldMapSvg(388, 214);
 
   const ppSeats = SPAIN_ELECTION.parties.find((p) => p.id === 'pp')?.seats ?? 0;
   const voxSeats = SPAIN_ELECTION.parties.find((p) => p.id === 'vox')?.seats ?? 0;
@@ -362,10 +362,10 @@ export function buildInfographicHtml(assetsDir) {
   }
   .opec-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-  /* Band 4: 4 Large Print-Framed Bespoke Editorial Illustrated Features (188px) */
+  /* Band 4: 4 Large Print-Framed Bespoke Editorial Illustrated Features (194px) */
   .feat-band {
-    height: 188px;
-    flex: 0 0 188px;
+    height: 194px;
+    flex: 0 0 194px;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     padding-bottom: 7px;
@@ -382,8 +382,8 @@ export function buildInfographicHtml(assetsDir) {
   .feat-card:first-child { padding-left: 0; }
   .feat-card:last-child { padding-right: 0; border-right: none; }
   .feat-art {
-    height: 100px;
-    flex: 0 0 100px;
+    height: 106px;
+    flex: 0 0 106px;
     border: 1px solid ${PALETTE.rule};
     border-top: 2.5px solid ${PALETTE.ink};
     overflow: hidden;
@@ -408,8 +408,8 @@ export function buildInfographicHtml(assetsDir) {
 
   /* Band 5: Clean World Map (392px) + 12 Crisp 13.0px BOLD Single-Line Dispatches (570px) */
   .mid-band {
-    height: 274px;
-    flex: 0 0 274px;
+    height: 268px;
+    flex: 0 0 268px;
     display: grid;
     grid-template-columns: 392px 1fr;
     column-gap: 14px;
@@ -432,7 +432,7 @@ export function buildInfographicHtml(assetsDir) {
     justify-content: center;
     overflow: hidden;
   }
-  .map-frame svg { display: block; width: 388px; height: 220px; }
+  .map-frame svg { display: block; width: 388px; height: 214px; }
   .map-cap {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
     font-size: 10px;
@@ -459,7 +459,7 @@ export function buildInfographicHtml(assetsDir) {
   .disp-list {
     flex: 1 1 auto;
     display: grid;
-    grid-template-rows: repeat(12, 1fr);
+    grid-template-rows: repeat(10, 1fr);
     min-width: 0;
   }
   .disp-row {
@@ -476,7 +476,7 @@ export function buildInfographicHtml(assetsDir) {
   .disp-place {
     flex: 0 0 74px;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11.2px;
+    font-size: 11.8px;
     font-weight: 700;
     letter-spacing: 0.04em;
     color: ${PALETTE.accent};
@@ -485,7 +485,7 @@ export function buildInfographicHtml(assetsDir) {
   .disp-text {
     flex: 1 1 auto;
     min-width: 0;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     color: ${PALETTE.ink};
     white-space: nowrap;
@@ -638,7 +638,7 @@ export function buildInfographicHtml(assetsDir) {
       <div class="disp-col">
         <div class="disp-hdr">
           <span class="kicker">WORLD DISPATCHES · ALL 6 CONTINENTS</span>
-          <span class="kicker is-accent">12 KEY BRIEFS</span>
+          <span class="kicker is-accent">10 KEY BRIEFS</span>
         </div>
         <div class="disp-list">${dispatchesHtml}</div>
       </div>
