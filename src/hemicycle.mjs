@@ -63,7 +63,7 @@ export function buildHemicycleSvg(width = 388, height = 168) {
   ${dots}
   <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${PALETTE.ink}" stroke-width="1.4" stroke-dasharray="3.5,2.5" />
   <text x="${(x2 + 2).toFixed(1)}" y="${(y2 - 3).toFixed(1)}" text-anchor="middle" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif" font-size="10.5" font-weight="700" letter-spacing="0.05em" fill="${PALETTE.ink}">176 MAJORITY</text>
-  <text x="${cx.toFixed(1)}" y="${(cy - 17).toFixed(1)}" text-anchor="middle" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif" font-size="22" font-weight="700" fill="${PALETTE.ink}">350</text>
-  <text x="${cx.toFixed(1)}" y="${(cy - 3).toFixed(1)}" text-anchor="middle" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif" font-size="10" font-weight="700" letter-spacing="0.08em" fill="${PALETTE.muted}">CONGRESS SEATS</text>
+  <text x="${cx.toFixed(1)}" y="${(cy - 14).toFixed(1)}" text-anchor="middle" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif" font-size="20" font-weight="700" fill="${PALETTE.ink}">350</text>
+  <text x="${cx.toFixed(1)}" y="${(cy - 2).toFixed(1)}" text-anchor="middle" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif" font-size="8.2" font-weight="700" letter-spacing="0.04em" fill="${PALETTE.muted}">CONGRESS SEATS</text>
 </svg>`;
 }
