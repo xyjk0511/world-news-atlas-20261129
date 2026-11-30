@@ -39,8 +39,8 @@ function loadImageDataUri(assetsDir, filename) {
 }
 
 export function buildInfographicHtml(assetsDir) {
-  const hemicycleSvg = buildHemicycleSvg(388, 152);
-  const worldMapSvg = buildWorldMapSvg(388, 210);
+  const hemicycleSvg = buildHemicycleSvg(388, 150);
+  const worldMapSvg = buildWorldMapSvg(388, 220);
 
   const ppSeats = SPAIN_ELECTION.parties.find((p) => p.id === 'pp')?.seats ?? 0;
   const voxSeats = SPAIN_ELECTION.parties.find((p) => p.id === 'vox')?.seats ?? 0;
@@ -159,22 +159,30 @@ export function buildInfographicHtml(assetsDir) {
     letter-spacing: 0.08em;
     color: ${PALETTE.muted};
   }
-  .mast-date { display: flex; align-items: baseline; gap: 10px; }
+  .mast-date {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: ${PALETTE.accent};
+    color: #FFFFFF;
+    padding: 6px 14px 5px 12px;
+    border-left: 5px solid ${PALETTE.ink};
+  }
   .date-num {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 56px;
+    font-size: 48px;
     font-weight: 700;
-    line-height: 0.88;
-    color: ${PALETTE.accent};
+    line-height: 0.85;
+    color: #FFFFFF;
     letter-spacing: -0.02em;
   }
-  .date-stack { display: flex; flex-direction: column; gap: 2px; padding-bottom: 2px; }
+  .date-stack { display: flex; flex-direction: column; gap: 2px; }
   .date-day {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: 0.09em;
-    color: ${PALETTE.ink};
+    color: ${PALETTE.gold};
     line-height: 1;
   }
   .date-month {
@@ -182,7 +190,7 @@ export function buildInfographicHtml(assetsDir) {
     font-size: 16px;
     font-weight: 700;
     letter-spacing: 0.06em;
-    color: ${PALETTE.muted};
+    color: #FFFFFF;
     line-height: 1;
   }
 
@@ -231,12 +239,12 @@ export function buildInfographicHtml(assetsDir) {
 
   /* Band 3: Hero Lead (588px) + Two Secondary Data/Art Leads (370px) */
   .hero-band {
-    height: 276px;
-    flex: 0 0 276px;
+    height: 272px;
+    flex: 0 0 272px;
     display: grid;
     grid-template-columns: 588px 370px;
     column-gap: 18px;
-    padding-bottom: 7px;
+    padding-bottom: 6px;
     border-bottom: 1.5px solid ${PALETTE.rule};
   }
   .lead-col {
@@ -278,7 +286,7 @@ export function buildInfographicHtml(assetsDir) {
     color: ${PALETTE.accent};
   }
   .lead-deck { font-size: 12.6px; font-weight: 600; line-height: 1.24; color: ${PALETTE.ink}; }
-  .hemicycle-wrap svg { display: block; width: 388px; height: 152px; }
+  .hemicycle-wrap svg { display: block; width: 388px; height: 150px; }
   .party-legend {
     width: 100%;
     display: flex;
@@ -354,13 +362,13 @@ export function buildInfographicHtml(assetsDir) {
   }
   .opec-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-  /* Band 4: 4 Large Print-Framed Bespoke Editorial Illustrated Features (194px) */
+  /* Band 4: 4 Large Print-Framed Bespoke Editorial Illustrated Features (188px) */
   .feat-band {
-    height: 194px;
-    flex: 0 0 194px;
+    height: 188px;
+    flex: 0 0 188px;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    padding-bottom: 8px;
+    padding-bottom: 7px;
     border-bottom: 1.5px solid ${PALETTE.rule};
   }
   .feat-card {
@@ -374,9 +382,10 @@ export function buildInfographicHtml(assetsDir) {
   .feat-card:first-child { padding-left: 0; }
   .feat-card:last-child { padding-right: 0; border-right: none; }
   .feat-art {
-    height: 106px;
-    flex: 0 0 106px;
+    height: 100px;
+    flex: 0 0 100px;
     border: 1px solid ${PALETTE.rule};
+    border-top: 2.5px solid ${PALETTE.ink};
     overflow: hidden;
     margin-bottom: 2px;
   }
@@ -397,10 +406,10 @@ export function buildInfographicHtml(assetsDir) {
     color: ${PALETTE.ink};
   }
 
-  /* Band 5: Clean World Map (392px) + 10 BIG 13.4px BOLD Single-Line Dispatches (570px) */
+  /* Band 5: Clean World Map (392px) + 12 Crisp 13.0px BOLD Single-Line Dispatches (570px) */
   .mid-band {
-    height: 262px;
-    flex: 0 0 262px;
+    height: 274px;
+    flex: 0 0 274px;
     display: grid;
     grid-template-columns: 392px 1fr;
     column-gap: 14px;
@@ -423,7 +432,7 @@ export function buildInfographicHtml(assetsDir) {
     justify-content: center;
     overflow: hidden;
   }
-  .map-frame svg { display: block; width: 388px; height: 210px; }
+  .map-frame svg { display: block; width: 388px; height: 220px; }
   .map-cap {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
     font-size: 10px;
@@ -450,7 +459,7 @@ export function buildInfographicHtml(assetsDir) {
   .disp-list {
     flex: 1 1 auto;
     display: grid;
-    grid-template-rows: repeat(10, 1fr);
+    grid-template-rows: repeat(12, 1fr);
     min-width: 0;
   }
   .disp-row {
@@ -467,7 +476,7 @@ export function buildInfographicHtml(assetsDir) {
   .disp-place {
     flex: 0 0 74px;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11.6px;
+    font-size: 11.2px;
     font-weight: 700;
     letter-spacing: 0.04em;
     color: ${PALETTE.accent};
@@ -476,7 +485,7 @@ export function buildInfographicHtml(assetsDir) {
   .disp-text {
     flex: 1 1 auto;
     min-width: 0;
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 700;
     color: ${PALETTE.ink};
     white-space: nowrap;
@@ -629,7 +638,7 @@ export function buildInfographicHtml(assetsDir) {
       <div class="disp-col">
         <div class="disp-hdr">
           <span class="kicker">WORLD DISPATCHES · ALL 6 CONTINENTS</span>
-          <span class="kicker is-accent">10 KEY BRIEFS</span>
+          <span class="kicker is-accent">12 KEY BRIEFS</span>
         </div>
         <div class="disp-list">${dispatchesHtml}</div>
       </div>
