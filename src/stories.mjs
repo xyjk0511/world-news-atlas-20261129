@@ -3,10 +3,11 @@ export const PALETTE = Object.freeze({
   paperAlt: '#ECE7DC',
   ink: '#172A2D',
   accent: '#BD4935',
-  muted: '#5A6963',
+  gold: '#ECC56B',
+  muted: '#4C5B55',
   rule: '#C3C7B9',
   land: '#BBC9BA',
-  landStroke: '#8FA190',
+  landStroke: '#8A9D8B',
   sea: '#EAE6DC',
 });
 
@@ -15,14 +16,23 @@ export const EDITION_META = Object.freeze({
   dayNumber: '29',
   weekday: 'SUNDAY',
   monthYear: 'NOVEMBER 2026',
-  editionLine: 'MAKE.FUN DAILY EDITION · 22 VERIFIED STORIES · ALL 6 CONTINENTS',
+  editionLine: 'MAKE.FUN DAILY EDITION · 20 VERIFIED STORIES · ALL 6 CONTINENTS',
   footerSources:
     'SOURCES: SPAIN INTERIOR MINISTRY · TAIWAN CEC · OPEC · SWISS FSO · WHO · UN · NASA · FIA · ITF · REUTERS · AP',
   verifiedAt: 'FINAL EDITION · 29 NOV 2026',
 });
 
+export const UTC_TIMELINE = Object.freeze([
+  { time: '00:00', label: 'EU Euro 7' },
+  { time: '08:00', label: 'Taiwan 62%' },
+  { time: '11:00', label: 'Swiss 54.3%' },
+  { time: '14:00', label: 'OPEC+ 2027' },
+  { time: '15:47', label: 'NASA NG-25' },
+  { time: '18:00', label: 'F1 & Rugby' },
+  { time: '21:00', label: 'Spain 186/350' },
+]);
+
 // Spain 350-seat Congress of Deputies (provisional >99% count; Sánchez conceded)
-// Party colors are strictly scoped to the parliamentary hemicycle.
 export const SPAIN_ELECTION = Object.freeze({
   kicker: 'SPAIN GENERAL ELECTION · PROVISIONAL (>99% COUNTED)',
   headline: 'Spain swings right',
@@ -61,7 +71,7 @@ export const OPEC_STORY = Object.freeze({
   figure: '2027',
   imageFile: 'hero_opec_energy.jpg',
   summary:
-    'Output baseline talks delayed amid Gulf conflict; Iran claims sea mines hit 2 tankers.',
+    'Output talks delayed amid Gulf conflict; Iran claims sea mines hit 2 tankers.',
 });
 
 export const ILLUSTRATED_FEATURES = Object.freeze([
@@ -76,21 +86,21 @@ export const ILLUSTRATED_FEATURES = Object.freeze([
     kicker: 'AMERICAS · 15:47 UTC',
     imageFile: 'hero_americas_space.jpg',
     headline: 'NASA NG-25 & LA quake',
-    summary: 'Falcon 9 launches Cygnus XL cargo to ISS; M5.0 quake rattles LA.',
+    summary: 'Falcon 9 launches Cygnus XL cargo to ISS; M5.0 quake hits LA.',
     accent: false,
   },
   {
     kicker: 'F1 QATAR & EU CLIMATE',
     imageFile: 'hero_sport_climate.jpg',
     headline: 'Antonelli +31s; Euro 7',
-    summary: 'Champ takes 10th F1 win over Russell; EU car/van rules begin.',
+    summary: 'Champ takes 10th F1 win over Russell; EU car/van caps start.',
     accent: false,
   },
   {
     kicker: 'SWITZERLAND · FINAL',
     imageFile: 'hero_spain_swiss.jpg',
     headline: '54.3% ease arms exports',
-    summary: 'Sales to 36 nations & 58% fireworks ban pass; pension VAT fails.',
+    summary: 'Sales to 36 nations & 58% fireworks ban pass; VAT hike fails.',
     accent: false,
   },
 ]);
@@ -105,19 +115,18 @@ export const MAP_CALLOUTS = Object.freeze([
   { id: 'victoria', label: 'Victoria', sub: 'Coalition', lon: 145.0, lat: -37.8, dx: -12, dy: 14, align: 'end', accent: false },
 ]);
 
+// 10 spacious, bold 13.5px single-line dispatches spanning ALL 6 continents (zero fine print!)
 export const WORLD_DISPATCHES = Object.freeze([
-  { place: 'UKRAINE', text: 'Overnight strikes kill 4; Kyiv downs 101/140 drones; Moscow claims 1,017.' },
-  { place: 'KYIV · EU', text: 'Zelensky criticizes Trump’s Putin remark on BBC; EU aligns for Dec talks.' },
-  { place: 'THE HAGUE', text: 'ICC prepares historic Rodrigo Duterte crimes-against-humanity trial (Nov 30).' },
-  { place: 'UN · GAZA', text: 'Nov 29 Palestinian Day winter flood-aid plea; Israeli raid kills man in Madama.' },
-  { place: 'SAUDI · PAK', text: 'Islamabad confirms troop deployment to Saudi Arabia amid Gulf conflict.' },
-  { place: 'ASIA TRADE', text: 'China, India, Japan & S. Korea push back on 15–40% US Section 301 tariffs.' },
-  { place: 'SOUTH ASIA', text: 'Afghan Kunar munitions blast kills 10 (110 hurt); Dhaka Hasina clashes kill 2.' },
-  { place: 'OCEANIA', text: 'Coalition’s Jess Wilson ends 12-yr Victoria Labor rule; NZ tied at 65 seats.' },
-  { place: 'SOLOMONS', text: 'Honiara signs Australia security pact, replacing its 2022 Beijing deal.' },
-  { place: 'AFRICA', text: 'Nigeria Borgu raid kills 14+; Sudan Nyon talks in Switzerland reject partition.' },
-  { place: 'MEXICO · US', text: 'Sheinbaum files DEA sovereignty complaint & expands trade with Canada.' },
-  { place: 'S. AMERICA', text: 'El Niño floods submerge Peru’s Piura; court denies bid to halt Falklands oil.' },
+  { place: 'UKRAINE', text: 'Drone strikes kill 4; Moscow claims 1,017 downed; Zelensky raps Trump' },
+  { place: 'THE HAGUE', text: 'ICC opens historic Duterte crimes-against-humanity trial on Nov 30' },
+  { place: 'UN · GAZA', text: 'Nov 29 Palestinian Day aid plea; Israeli raid kills man in Madama' },
+  { place: 'SAUDI · PAK', text: 'Islamabad confirms troops deployed to Saudi Arabia amid Gulf risk' },
+  { place: 'ASIA TRADE', text: 'China, India, Japan & S. Korea dispute 15–40% US Section 301 tariffs' },
+  { place: 'SOUTH ASIA', text: 'Afghan Kunar blast kills 10 (110 hurt); Bangladesh clashes kill 2' },
+  { place: 'OCEANIA', text: 'Coalition wins Victoria; NZ tied at 65; Solomons sign Australia pact' },
+  { place: 'AFRICA', text: 'Nigeria Borgu raid kills 14+; Sudan Nyon talks reject partition' },
+  { place: 'MEXICO · US', text: 'Sheinbaum protests US DEA tip line & expands trade with Canada' },
+  { place: 'S. AMERICA', text: 'El Niño floods hit Peru’s Piura; court rejects Falklands oil halt' },
 ]);
 
 export const SPORT_FINALS = Object.freeze([
