@@ -59,7 +59,7 @@ export const TAIWAN_VOTE = Object.freeze({
   headline: 'Voters back nuclear shift',
   yesVotes: 7434677,
   noVotes: 4557768,
-  note: '7.43 million Yes vs 4.56 million No; restarts still require safety review.',
+  note: '7.4 million Yes vs 4.6 million No; restarts still require safety review.',
 });
 
 export const TAIWAN_YES_PCT =
