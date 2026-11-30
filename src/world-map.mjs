@@ -1,4 +1,4 @@
-import { DISPATCH_STORIES, LEAD_STORIES } from './stories.mjs';
+import { MAP_CALLOUTS, PALETTE } from './stories.mjs';
 
 const CONTINENT_POLYGONS = [
   // North America
@@ -77,78 +77,17 @@ const CONTINENT_POLYGONS = [
   [[167, -45.5], [173.8, -41.2], [171, -44.5], [168, -46.6]],
 ];
 
-// Curated visual fan-out anchors so all 22 pins stay large, continent-faithful, and collision-free
-const DISPLAY_ANCHORS = Object.freeze({
-  1: [-17.0, 41.5], // Spain
-  2: [65.0, 26.5], // Hormuz / OPEC+
-  3: [125.0, 23.0], // Taiwan
-  4: [-80.0, 30.0], // Florida / US
-  5: [30.0, -3.0], // Uganda / DRC
-  6: [4.0, 62.5], // Brussels Euro 7
-  7: [10.0, 48.0], // Switzerland
-  8: [39.0, 51.0], // Ukraine
-  9: [22.0, 61.0], // ICC The Hague
-  10: [-13.0, 55.0], // Twickenham London
-  11: [1.0, 38.5], // Valencia MotoGP (West Med, NOT Africa)
-  12: [16.5, 39.0], // Bologna / Italy
-  13: [32.0, 31.0], // UN / Gaza / West Bank
-  14: [49.0, 17.0], // Saudi / Pakistan / Doha
-  15: [142.0, 36.0], // Japan / Asia Trade
-  16: [77.0, 36.0], // Afghanistan / Bangladesh
-  17: [147.0, -37.0], // Victoria Australia / NZ
-  18: [161.0, -10.0], // Solomon Islands
-  19: [4.0, 9.0], // Nigeria
-  20: [-102.0, 19.0], // Mexico
-  21: [-83.0, -6.0], // Peru
-  22: [-58.0, -36.0], // Argentina
-});
-
 function project(lon, lat, width, height) {
   const minLon = -152;
   const maxLon = 186;
-  const minLat = -55;
-  const maxLat = 77;
+  const minLat = -56;
+  const maxLat = 76;
   const x = ((lon - minLon) / (maxLon - minLon)) * width;
   const y = ((maxLat - lat) / (maxLat - minLat)) * height;
   return [x, y];
 }
 
-function separatePins(pins, width, height) {
-  const arr = pins.map((p) => ({ ...p }));
-  const minDist = 15.8;
-  for (let iter = 0; iter < 110; iter += 1) {
-    let moved = false;
-    for (let i = 0; i < arr.length; i += 1) {
-      for (let j = i + 1; j < arr.length; j += 1) {
-        const a = arr[i];
-        const b = arr[j];
-        const dx = b.x - a.x;
-        const dy = b.y - a.y;
-        const dist = Math.hypot(dx, dy) || 0.01;
-        if (dist < minDist) {
-          const push = (minDist - dist) * 0.55;
-          const nx = dx / dist;
-          const ny = dy / dist;
-          a.x -= nx * push;
-          a.y -= ny * push;
-          b.x += nx * push;
-          b.y += ny * push;
-          moved = true;
-        }
-      }
-    }
-    for (const p of arr) {
-      p.x += (p.targetX - p.x) * 0.06;
-      p.y += (p.targetY - p.y) * 0.06;
-      p.x = Math.max(9, Math.min(width - 9, p.x));
-      p.y = Math.max(9, Math.min(height - 9, p.y));
-    }
-    if (!moved) break;
-  }
-  return arr;
-}
-
-export function buildWorldMapSvg(width = 364, height = 200) {
+export function buildWorldMapSvg(width = 600, height = 228) {
   const land = CONTINENT_POLYGONS.map((ring) => {
     const pts = ring
       .map(([lon, lat]) => {
@@ -156,53 +95,32 @@ export function buildWorldMapSvg(width = 364, height = 200) {
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       })
       .join(' ');
-    return `<polygon points="${pts}" fill="#EFE8D8" stroke="#8FA4B2" stroke-width="0.85" stroke-linejoin="round" />`;
+    return `<polygon points="${pts}" fill="${PALETTE.land}" stroke="${PALETTE.landStroke}" stroke-width="0.7" stroke-linejoin="round" />`;
   }).join('');
 
-  const allStories = [...LEAD_STORIES, ...DISPATCH_STORIES];
-  const raw = allStories.map((story) => {
-    const [origX, origY] = project(story.lon, story.lat, width, height);
-    const custom = DISPLAY_ANCHORS[story.id];
-    const [targetX, targetY] = custom
-      ? project(custom[0], custom[1], width, height)
-      : [origX, origY];
-    return {
-      id: story.id,
-      x: targetX,
-      y: targetY,
-      targetX,
-      targetY,
-      origX,
-      origY,
-      color: story.color,
-    };
-  });
+  // Subtle graticule lines for editorial atlas polish
+  const eqY = project(0, 0, width, height)[1].toFixed(1);
+  const graticule = `<line x1="0" y1="${eqY}" x2="${width}" y2="${eqY}" stroke="${PALETTE.rule}" stroke-width="0.6" stroke-dasharray="3,4" opacity="0.8" />`;
 
-  const pins = separatePins(raw, width, height);
+  const callouts = MAP_CALLOUTS.map((pt) => {
+    const [x, y] = project(pt.lon, pt.lat, width, height);
+    const lx = x + pt.dx;
+    const ly = y + pt.dy;
+    const fill = pt.accent ? PALETTE.accent : PALETTE.ink;
+    const textX = pt.align === 'end' ? lx - 3 : lx + 3;
+    return `
+      <g>
+        <line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${fill}" stroke-width="1.05" opacity="0.85" />
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.6" fill="${fill}" stroke="${PALETTE.paper}" stroke-width="1.5" />
+        <text x="${textX.toFixed(1)}" y="${(ly - 1).toFixed(1)}" text-anchor="${pt.align}" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif" font-size="11.5" font-weight="700" fill="${PALETTE.ink}">${pt.label}</text>
+        <text x="${textX.toFixed(1)}" y="${(ly + 11).toFixed(1)}" text-anchor="${pt.align}" font-family="'Segoe UI',Arial,sans-serif" font-size="10.2" font-weight="600" fill="${pt.accent ? PALETTE.accent : PALETTE.muted}">${pt.sub}</text>
+      </g>`;
+  }).join('');
 
-  const leaders = pins
-    .filter((p) => Math.hypot(p.x - p.origX, p.y - p.origY) > 6.5)
-    .map(
-      (p) =>
-        `<line x1="${p.origX.toFixed(1)}" y1="${p.origY.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${p.y.toFixed(1)}" stroke="${p.color}" stroke-width="0.9" opacity="0.8" />` +
-        `<circle cx="${p.origX.toFixed(1)}" cy="${p.origY.toFixed(1)}" r="1.5" fill="${p.color}" />`
-    )
-    .join('');
-
-  const markers = pins
-    .map(
-      (p) =>
-        `<g transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})">` +
-        `<circle r="6.4" fill="${p.color}" stroke="#FFFFFF" stroke-width="1.15" />` +
-        `<text y="2.5" text-anchor="middle" font-family="'Bahnschrift','Segoe UI',Arial,sans-serif" font-size="7.4" font-weight="700" fill="#FFFFFF">${p.id}</text>` +
-        `</g>`
-    )
-    .join('');
-
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="World map with 22 numbered global news locations">
-  <rect width="${width}" height="${height}" fill="#CDE0EC" />
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Clean editorial world map highlighting seven key global news locations across six continents">
+  <rect width="${width}" height="${height}" fill="${PALETTE.sea}" />
+  ${graticule}
   ${land}
-  ${leaders}
-  ${markers}
+  ${callouts}
 </svg>`;
 }

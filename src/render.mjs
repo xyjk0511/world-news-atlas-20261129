@@ -37,16 +37,15 @@ async function runDomAudit(page) {
     const selectors = [
       '.page',
       '.masthead',
-      '.utc-strip',
-      '.lead-card',
-      '.lead-copy',
-      '.lead-title',
-      '.kpi-box',
-      '.dispatch-panel',
-      '.dispatch-item',
-      '.d-head',
-      '.d-title',
-      '.d-detail',
+      '.hero-band',
+      '.lead-col',
+      '.secondary-col',
+      '.mid-band',
+      '.global-col',
+      '.brief-band',
+      '.brief-col',
+      '.sport-band',
+      '.sport-col',
       '.footer',
     ];
     const clipped = [];
@@ -70,7 +69,7 @@ async function runDomAudit(page) {
 
     const pageRect = document.querySelector('.page').getBoundingClientRect();
     const outOfBounds = [];
-    document.querySelectorAll('.lead-card, .map-box, .kpi-box, .dispatch-panel, .footer').forEach((el, idx) => {
+    document.querySelectorAll('.masthead, .hero-band, .mid-band, .brief-band, .sport-band, .footer').forEach((el, idx) => {
       const r = el.getBoundingClientRect();
       if (r.right > pageRect.right + 0.5 || r.bottom > pageRect.bottom + 0.5) {
         outOfBounds.push({

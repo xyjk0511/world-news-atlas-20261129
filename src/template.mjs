@@ -1,12 +1,17 @@
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { buildHemicycleSvg } from './hemicycle.mjs';
 import {
-  DISPATCH_STORIES,
+  BRIEFINGS,
   EDITION_META,
-  KEY_FIGURES,
-  LEAD_STORIES,
-  MAP_LEGEND,
-  UTC_TIMELINE,
+  GLOBAL_SIDEBAR,
+  HUMANITARIAN_LEAD,
+  OPEC_STORY,
+  PALETTE,
+  SPAIN_ELECTION,
+  SPAIN_PSOE_SEATS,
+  SPAIN_RIGHT_SEATS,
+  SPORT_FINALS,
+  TAIWAN_VOTE,
+  TAIWAN_YES_PCT,
 } from './stories.mjs';
 import { buildWorldMapSvg } from './world-map.mjs';
 
@@ -18,516 +23,642 @@ function escapeHtml(text) {
     .replaceAll('"', '&quot;');
 }
 
-function loadImageDataUri(assetsDir, filename) {
-  const pngName = filename.replace(/\.jpg$/i, '.png');
-  const pngPath = join(assetsDir, pngName);
-  try {
-    const b64 = readFileSync(pngPath).toString('base64');
-    return `data:image/png;base64,${b64}`;
-  } catch {
-    const filePath = join(assetsDir, filename);
-    const b64 = readFileSync(filePath).toString('base64');
-    return `data:image/jpeg;base64,${b64}`;
-  }
-}
+export function buildInfographicHtml() {
+  const hemicycleSvg = buildHemicycleSvg(392, 176);
+  const worldMapSvg = buildWorldMapSvg(600, 236);
 
-function renderLeadCard(story, assetsDir) {
-  const src = loadImageDataUri(assetsDir, story.imageFile);
-  return `
-    <article class="lead-card" style="--accent:${story.color}">
-      <header class="lead-bar">
-        <span class="lead-region">${escapeHtml(story.region)}</span>
-        <span class="lead-num">${story.id}</span>
-      </header>
-      <div class="lead-art">
-        <img src="${src}" alt="${escapeHtml(story.headline)}" />
-      </div>
-      <div class="lead-copy">
-        <h2 class="lead-title">${escapeHtml(story.headline)}</h2>
-        <p class="lead-summary">${escapeHtml(story.summary)}</p>
-      </div>
-    </article>`;
-}
+  const ppSeats = SPAIN_ELECTION.parties.find((p) => p.id === 'pp')?.seats ?? 0;
+  const voxSeats = SPAIN_ELECTION.parties.find((p) => p.id === 'vox')?.seats ?? 0;
+  const upnSeats = SPAIN_ELECTION.parties.find((p) => p.id === 'upn')?.seats ?? 0;
 
-function renderDispatchItem(story) {
-  return `
-    <article class="dispatch-item" style="--accent:${story.color}">
-      <span class="d-pin">${story.id}</span>
-      <span class="d-place">${escapeHtml(story.place)}</span>
-      <span class="d-title">${escapeHtml(story.headline)}</span>
-    </article>`;
-}
+  const spainLegendHtml = SPAIN_ELECTION.parties
+    .map(
+      (p) =>
+        `<span class="party-chip"><i style="background:${p.color}"></i>${escapeHtml(p.name)} <b>${p.seats}</b></span>`
+    )
+    .join('');
 
-export function buildInfographicHtml(assetsDir) {
-  const leadsHtml = LEAD_STORIES.map((s) => renderLeadCard(s, assetsDir)).join('');
-  const timelineHtml = UTC_TIMELINE.map(
-    (t) =>
-      `<div class="utc-item"><span class="utc-time">${escapeHtml(t.time)}</span><span class="utc-lbl">${escapeHtml(t.label)}</span></div>`
+  const taiwanYesWidth = TAIWAN_YES_PCT.toFixed(2);
+  const taiwanYesDisplay = `${Math.round(TAIWAN_YES_PCT)}%`;
+
+  const sidebarHtml = GLOBAL_SIDEBAR.map(
+    (item) => `
+      <article class="side-item">
+        <div class="kicker">${escapeHtml(item.kicker)}</div>
+        <h3 class="side-head">${escapeHtml(item.headline)}</h3>
+        <p class="side-body">${escapeHtml(item.detail)}</p>
+      </article>`
   ).join('');
-  const dispatchesHtml = DISPATCH_STORIES.map(renderDispatchItem).join('');
-  const mapSvg = buildWorldMapSvg(364, 196);
-  const legendHtml = MAP_LEGEND.map(
-    (item) =>
-      `<span class="legend-chip"><i style="background:${item.color}"></i>${escapeHtml(item.label)}</span>`
+
+  const briefingsHtml = BRIEFINGS.map(
+    (b) => `
+      <article class="brief-col">
+        <div class="kicker">${escapeHtml(b.kicker)}</div>
+        <h3 class="brief-head">${escapeHtml(b.headline)}</h3>
+        <p class="brief-body">${escapeHtml(b.body)}</p>
+      </article>`
   ).join('');
-  const kpiHtml = KEY_FIGURES.map(
-    (k) => `
-      <div class="kpi-box" style="--kcolor:${k.color}">
-        <div class="kpi-val">${escapeHtml(k.val)}</div>
-        <div class="kpi-lbl">${escapeHtml(k.lbl)}</div>
-        <div class="kpi-bar"><i style="width:${k.pct}%;background:${k.color}"></i></div>
-      </div>`
+
+  const sportsHtml = SPORT_FINALS.map(
+    (s) => `
+      <article class="sport-col">
+        <div class="kicker">${escapeHtml(s.kicker)}</div>
+        <div class="sport-row">
+          <div class="sport-score ${s.accent ? 'is-accent' : ''}">${escapeHtml(s.score)}</div>
+          <div class="sport-copy">
+            <h3 class="sport-head">${escapeHtml(s.headline)}</h3>
+            <p class="sport-body">${escapeHtml(s.detail)}</p>
+          </div>
+        </div>
+      </article>`
   ).join('');
 
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>${escapeHtml(EDITION_META.masthead)} — ${escapeHtml(EDITION_META.dateLabel)}</title>
+<title>${escapeHtml(EDITION_META.masthead)} — ${escapeHtml(EDITION_META.dayNumber)} ${escapeHtml(EDITION_META.monthYear)}</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
     width: 1024px;
     height: 1024px;
     overflow: hidden;
-    background: #F4EFE4;
-    color: #0E1B2D;
+    background: ${PALETTE.paper};
+    color: ${PALETTE.ink};
     font-family: 'Segoe UI', Arial, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
   .page {
     width: 1024px;
     height: 1024px;
-    padding: 7px 9px 6px;
+    padding: 18px 32px 14px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    background: #F4EFE4;
-    border: 1px solid #C8BFA8;
-  }
-
-  /* Band 1: Bold Masthead */
-  .masthead {
-    height: 68px;
-    flex: 0 0 68px;
-    background: #101E33;
-    border-top: 4px solid #C83E2B;
-    border-bottom: 2px solid #D99B26;
-    padding: 0 15px;
-    display: flex;
-    align-items: center;
     justify-content: space-between;
-  }
-  .brand-title {
-    font-family: Georgia, Cambria, 'Times New Roman', serif;
-    font-size: 36px;
-    font-weight: 700;
-    letter-spacing: 0.03em;
-    color: #FBF8F1;
-    line-height: 1;
-  }
-  .brand-sub {
-    margin-top: 3px;
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11.4px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    color: #ECC56B;
-  }
-  .date-pill {
-    background: #C83E2B;
-    color: #FFFFFF;
-    border-left: 5px solid #F0C35A;
-    padding: 7px 14px 5px 12px;
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 25.5px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    line-height: 1;
-    white-space: nowrap;
+    background: ${PALETTE.paper};
   }
 
-  /* Band 2: Bold 300px-Legible Sunday UTC Chronology Strip */
-  .utc-strip {
-    height: 31px;
-    flex: 0 0 31px;
-    background: #1A2C44;
-    border: 1px solid #101E33;
-    padding: 0 10px;
-    display: flex;
-    align-items: center;
-    gap: 10px;
+  /* Common typographic kickers */
+  .kicker {
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 10.6px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: ${PALETTE.muted};
+    text-transform: uppercase;
+    line-height: 1.15;
   }
-  .utc-badge {
-    flex: 0 0 auto;
-    background: #D99B26;
-    color: #101E33;
+  .kicker.is-accent {
+    color: ${PALETTE.accent};
+  }
+
+  /* Band 1: Print Broadsheet Masthead (86px) */
+  .masthead {
+    height: 86px;
+    flex: 0 0 86px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding-top: 6px;
+    padding-bottom: 8px;
+    border-top: 4px solid ${PALETTE.ink};
+    border-bottom: 2.5px solid ${PALETTE.ink};
+    box-shadow: 0 3px 0 ${PALETTE.paper}, 0 4px 0 ${PALETTE.rule};
+  }
+  .mast-left {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .mast-title {
+    font-family: Georgia, Cambria, 'Times New Roman', serif;
+    font-size: 54px;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    line-height: 0.92;
+    color: ${PALETTE.ink};
+  }
+  .mast-sub {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.06em;
-    padding: 2px 7px;
-    border-radius: 2px;
+    letter-spacing: 0.08em;
+    color: ${PALETTE.muted};
   }
-  .utc-track {
-    flex: 1 1 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 6px;
-    min-width: 0;
-  }
-  .utc-item {
+  .mast-date {
     display: flex;
     align-items: baseline;
+    gap: 10px;
+  }
+  .date-num {
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 60px;
+    font-weight: 700;
+    line-height: 0.88;
+    color: ${PALETTE.accent};
+    letter-spacing: -0.02em;
+  }
+  .date-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 2px;
+  }
+  .date-day {
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    color: ${PALETTE.ink};
+    line-height: 1;
+  }
+  .date-month {
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: ${PALETTE.muted};
+    line-height: 1;
+  }
+
+  /* Band 2: Lead Story (600px) + Two Secondary Leads (336px) */
+  .hero-band {
+    margin-top: 4px;
+    height: 322px;
+    flex: 0 0 322px;
+    display: grid;
+    grid-template-columns: 600px 336px;
+    column-gap: 24px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid ${PALETTE.rule};
+  }
+  .lead-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-right: 12px;
+    border-right: 1px solid ${PALETTE.rule};
+  }
+  .lead-headline {
+    font-family: Georgia, Cambria, 'Times New Roman', serif;
+    font-size: 56px;
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    color: ${PALETTE.ink};
+    margin-top: 3px;
+  }
+  .lead-visual {
+    display: grid;
+    grid-template-columns: 186px 1fr;
+    column-gap: 10px;
+    align-items: end;
+    margin-top: 4px;
+  }
+  .lead-stat-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-bottom: 4px;
+  }
+  .big-seats {
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 84px;
+    font-weight: 700;
+    line-height: 0.86;
+    color: ${PALETTE.ink};
+    letter-spacing: -0.03em;
+  }
+  .big-seats-lbl {
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 12.2px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: ${PALETTE.accent};
+  }
+  .lead-deck {
+    font-size: 12.6px;
+    line-height: 1.28;
+    color: ${PALETTE.ink};
+    margin-top: 2px;
+  }
+  .hemicycle-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .hemicycle-wrap svg {
+    display: block;
+    width: 392px;
+    height: 176px;
+  }
+  .party-legend {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 8px;
+    padding-top: 4px;
+    border-top: 1px solid ${PALETTE.rule};
+    font-size: 10.6px;
+    color: ${PALETTE.ink};
+  }
+  .party-chip {
+    display: inline-flex;
+    align-items: center;
     gap: 4px;
     white-space: nowrap;
   }
-  .utc-time {
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 12px;
-    font-weight: 700;
-    color: #F2C96B;
-  }
-  .utc-lbl {
-    font-size: 11.6px;
-    font-weight: 600;
-    color: #F7FAFD;
-  }
-
-  /* Band 3: 6 Large Illustrated Lead Cards (2x3) */
-  .lead-grid {
-    height: 432px;
-    flex: 0 0 432px;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(2, 1fr);
-    gap: 6px;
-  }
-  .lead-card {
-    background: #FFFFFF;
-    border: 1.2px solid #C6BCA7;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .lead-bar {
-    height: 21px;
-    flex: 0 0 21px;
-    background: var(--accent);
-    color: #FFFFFF;
-    padding: 0 9px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .lead-region {
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11.4px;
-    font-weight: 700;
-    letter-spacing: 0.07em;
-  }
-  .lead-num {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.25);
-    color: #FFFFFF;
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 10.8px;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-  }
-  .lead-art {
-    height: 116px;
-    flex: 0 0 116px;
-    overflow: hidden;
-    background: #E8E1D1;
-    border-bottom: 1px solid #DDD4C1;
-  }
-  .lead-art img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-  .lead-copy {
-    flex: 1 1 auto;
-    padding: 5px 10px 5px;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 3px;
-    background: #FFFFFF;
-  }
-  .lead-title {
-    font-family: Georgia, Cambria, 'Times New Roman', serif;
-    font-size: 17.5px;
-    font-weight: 700;
-    line-height: 1.12;
-    color: #0B192C;
-    white-space: nowrap;
-    overflow: hidden;
-  }
-  .lead-summary {
-    font-size: 12.7px;
-    font-weight: 600;
-    line-height: 1.24;
-    color: #16263A;
-  }
-
-  /* Band 4: Bottom 2-Column Powerhouse (Map+KPIs | 16 Full-Width Single-Line Bold Dispatches) */
-  .lower-band {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 366px 1fr;
-    gap: 7px;
-  }
-  .left-col {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-height: 0;
-  }
-  .map-box {
-    flex: 0 0 236px;
-    background: #FFFFFF;
-    border: 1.2px solid #C6BCA7;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .panel-hdr {
-    height: 22px;
-    flex: 0 0 22px;
-    background: #101E33;
-    color: #FBF8F1;
-    padding: 0 9px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11.2px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-  }
-  .panel-sub {
-    color: #ECC56B;
-    font-size: 10.2px;
-  }
-  .map-wrap {
-    flex: 1 1 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: #CDE0EC;
-  }
-  .map-wrap svg { display: block; width: 364px; height: 196px; }
-  .map-legend {
-    height: 19px;
-    flex: 0 0 19px;
-    background: #F7F3EA;
-    border-top: 1px solid #DDD5C4;
-    padding: 0 7px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .legend-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 10px;
-    font-weight: 700;
-    color: #162438;
-  }
-  .legend-chip i {
-    width: 7px;
-    height: 7px;
+  .party-chip i {
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     display: inline-block;
   }
 
-  /* 4 Big 300px-Legible Continental KPI Cards with Data Bars */
-  .kpi-grid {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: 6px;
-  }
-  .kpi-box {
-    background: #FFFFFF;
-    border: 1.2px solid #C6BCA7;
-    border-top: 3.5px solid var(--kcolor);
-    padding: 7px 9px 6px;
+  /* Secondary Column (Taiwan + OPEC+) */
+  .secondary-col {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    overflow: hidden;
   }
-  .kpi-val {
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 24px;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--kcolor);
-    letter-spacing: 0.01em;
-  }
-  .kpi-lbl {
-    font-size: 11.6px;
-    font-weight: 700;
-    line-height: 1.18;
-    color: #142438;
-  }
-  .kpi-bar {
-    height: 6px;
-    background: #EAE4D7;
-    border-radius: 2px;
-    overflow: hidden;
-  }
-  .kpi-bar i {
-    display: block;
-    height: 100%;
-    border-radius: 2px;
-  }
-
-  /* Right Column: 16 Full-Width Single-Line Bold Headlines (ZERO fine print!) */
-  .dispatch-panel {
-    background: #FFFFFF;
-    border: 1.2px solid #C6BCA7;
+  .sec-story {
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-    min-height: 0;
+    gap: 4px;
   }
-  .dispatch-list {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: grid;
-    grid-template-rows: repeat(16, 1fr);
+  .sec-story + .sec-story {
+    padding-top: 11px;
+    border-top: 1px solid ${PALETTE.rule};
   }
-  .dispatch-item {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 0 9px;
-    border-bottom: 1px solid #EBE5D8;
-    background: #FFFFFF;
-    min-width: 0;
-    overflow: hidden;
-  }
-  .dispatch-item:nth-child(even) {
-    background: #FAF7F0;
-  }
-  .dispatch-item:last-child {
-    border-bottom: none;
-  }
-  .d-pin {
-    flex: 0 0 19px;
-    width: 19px;
-    height: 19px;
-    border-radius: 50%;
-    background: var(--accent);
-    color: #FFFFFF;
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 10.6px;
+  .sec-head {
+    font-family: Georgia, Cambria, 'Times New Roman', serif;
+    font-size: 24px;
     font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
+    line-height: 1.08;
+    color: ${PALETTE.ink};
   }
-  .d-place {
-    flex: 0 0 74px;
+  .tw-stat-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 2px;
+  }
+  .tw-pct {
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 50px;
+    font-weight: 700;
+    line-height: 0.9;
+    color: ${PALETTE.ink};
+  }
+  .tw-yes {
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: ${PALETTE.accent};
+    letter-spacing: 0.04em;
+  }
+  .tw-bar-wrap {
+    margin-top: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .tw-bar {
+    height: 11px;
+    width: 100%;
+    background: ${PALETTE.rule};
+    position: relative;
+    overflow: hidden;
+  }
+  .tw-bar-fill {
+    height: 100%;
+    background: ${PALETTE.ink};
+  }
+  .tw-bar-mid {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1.5px;
+    background: ${PALETTE.paper};
+  }
+  .tw-bar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 10.2px;
+    font-weight: 700;
+    color: ${PALETTE.muted};
+  }
+  .sec-note {
+    font-size: 12.6px;
+    line-height: 1.25;
+    color: ${PALETTE.ink};
+  }
+  .opec-row {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 2px;
+  }
+  .opec-year {
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 38px;
+    font-weight: 700;
+    line-height: 0.92;
+    color: ${PALETTE.accent};
+  }
+  .opec-lbl {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
     font-size: 11.2px;
     font-weight: 700;
-    letter-spacing: 0.04em;
-    color: var(--accent);
-    white-space: nowrap;
-  }
-  .d-title {
-    flex: 1 1 auto;
-    min-width: 0;
-    font-family: 'Segoe UI', Arial, sans-serif;
-    font-size: 13.4px;
-    font-weight: 700;
-    color: #0B192C;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    letter-spacing: 0.06em;
+    color: ${PALETTE.muted};
   }
 
-  /* Band 5: Clean Wire-Sources Footer */
+  /* Band 3: Middle World Map (600px) + Humanitarian & Global Sidebar (336px) */
+  .mid-band {
+    height: 274px;
+    flex: 0 0 274px;
+    display: grid;
+    grid-template-columns: 600px 336px;
+    column-gap: 24px;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid ${PALETTE.rule};
+  }
+  .map-col {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-right: 12px;
+    border-right: 1px solid ${PALETTE.rule};
+  }
+  .map-frame {
+    border: 1px solid ${PALETTE.rule};
+    background: ${PALETTE.sea};
+    overflow: hidden;
+  }
+  .map-frame svg {
+    display: block;
+    width: 100%;
+    height: 236px;
+  }
+  .global-col {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .ebola-lead {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid ${PALETTE.rule};
+  }
+  .ebola-stat {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+  }
+  .ebola-num {
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 35px;
+    font-weight: 700;
+    line-height: 0.92;
+    color: ${PALETTE.accent};
+  }
+  .ebola-unit {
+    font-family: Georgia, Cambria, 'Times New Roman', serif;
+    font-size: 16.5px;
+    font-weight: 700;
+    color: ${PALETTE.ink};
+  }
+  .side-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding-top: 4px;
+    border-top: 1px solid ${PALETTE.rule};
+  }
+  .side-item:first-of-type {
+    border-top: none;
+    padding-top: 0;
+  }
+  .side-head {
+    font-family: Georgia, Cambria, 'Times New Roman', serif;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: ${PALETTE.ink};
+  }
+  .side-body {
+    font-size: 11.7px;
+    line-height: 1.18;
+    color: ${PALETTE.ink};
+  }
+
+  /* Band 4: 4-Column World Briefings (116px) */
+  .brief-band {
+    height: 116px;
+    flex: 0 0 116px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding-bottom: 9px;
+    border-bottom: 1.5px solid ${PALETTE.rule};
+  }
+  .brief-col {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 0 12px;
+    border-right: 1px solid ${PALETTE.rule};
+  }
+  .brief-col:first-child { padding-left: 0; }
+  .brief-col:last-child { padding-right: 0; border-right: none; }
+  .brief-head {
+    font-family: Georgia, Cambria, 'Times New Roman', serif;
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1.08;
+    color: ${PALETTE.ink};
+  }
+  .brief-body {
+    font-size: 13.2px;
+    line-height: 1.24;
+    color: ${PALETTE.ink};
+  }
+
+  /* Band 5: 3 Settled Sport Finals (100px) */
+  .sport-band {
+    height: 100px;
+    flex: 0 0 100px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding-bottom: 8px;
+    border-bottom: 2px solid ${PALETTE.ink};
+  }
+  .sport-col {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 0 14px;
+    border-right: 1px solid ${PALETTE.rule};
+  }
+  .sport-col:first-child { padding-left: 0; }
+  .sport-col:last-child { padding-right: 0; border-right: none; }
+  .sport-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .sport-score {
+    flex: 0 0 auto;
+    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    line-height: 0.9;
+    color: ${PALETTE.ink};
+    letter-spacing: -0.02em;
+  }
+  .sport-score.is-accent {
+    color: ${PALETTE.accent};
+  }
+  .sport-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .sport-head {
+    font-family: Georgia, Cambria, 'Times New Roman', serif;
+    font-size: 15.5px;
+    font-weight: 700;
+    line-height: 1.1;
+    color: ${PALETTE.ink};
+  }
+  .sport-body {
+    font-size: 11.8px;
+    line-height: 1.18;
+    color: ${PALETTE.muted};
+  }
+
+  /* Band 6: Minimal Editorial Footer (18px) */
   .footer {
-    height: 19px;
-    flex: 0 0 19px;
-    border-top: 1.2px solid #BFB59F;
-    padding: 3px 2px 0;
+    height: 18px;
+    flex: 0 0 18px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 10px;
-    font-weight: 600;
+    font-size: 9.8px;
+    font-weight: 700;
     letter-spacing: 0.05em;
-    color: #2B3B4E;
+    color: ${PALETTE.muted};
   }
   .footer-right {
-    color: #101E33;
-    font-weight: 700;
+    color: ${PALETTE.ink};
   }
 </style>
 </head>
 <body>
   <main class="page">
     <header class="masthead">
-      <div class="brand-left">
-        <h1 class="brand-title">${escapeHtml(EDITION_META.masthead)}</h1>
-        <p class="brand-sub">${escapeHtml(EDITION_META.subLabel)}</p>
+      <div class="mast-left">
+        <h1 class="mast-title">${escapeHtml(EDITION_META.masthead)}</h1>
+        <p class="mast-sub">${escapeHtml(EDITION_META.editionLine)}</p>
       </div>
-      <div class="date-pill">${escapeHtml(EDITION_META.dateLabel)}</div>
+      <div class="mast-date">
+        <span class="date-num">${escapeHtml(EDITION_META.dayNumber)}</span>
+        <div class="date-stack">
+          <span class="date-day">${escapeHtml(EDITION_META.weekday)}</span>
+          <span class="date-month">${escapeHtml(EDITION_META.monthYear)}</span>
+        </div>
+      </div>
     </header>
 
-    <section class="utc-strip" aria-label="Sunday 29 November UTC chronology">
-      <span class="utc-badge">29 NOV UTC</span>
-      <div class="utc-track">${timelineHtml}</div>
-    </section>
-
-    <section class="lead-grid" aria-label="Six illustrated global lead stories">
-      ${leadsHtml}
-    </section>
-
-    <section class="lower-band" aria-label="World dispatch map, key figures, and 16 bold single-line dispatches">
-      <div class="left-col">
-        <div class="map-box">
-          <div class="panel-hdr">
-            <span>GLOBAL DISPATCH MAP</span>
-            <span class="panel-sub">22 SETTLED STORIES</span>
+    <section class="hero-band" aria-label="Lead story and two secondary leads">
+      <div class="lead-col">
+        <div>
+          <div class="kicker is-accent">${escapeHtml(SPAIN_ELECTION.kicker)}</div>
+          <h2 class="lead-headline">${escapeHtml(SPAIN_ELECTION.headline)}</h2>
+        </div>
+        <div class="lead-visual">
+          <div class="lead-stat-block">
+            <div class="big-seats">${SPAIN_RIGHT_SEATS}</div>
+            <div class="big-seats-lbl">RIGHT BLOC SEATS (176 MAJ.)</div>
+            <p class="lead-deck">PP ${ppSeats}, Vox ${voxSeats} &amp; UPN ${upnSeats} clear majority; Sánchez concedes at ${SPAIN_PSOE_SEATS}.</p>
           </div>
-          <div class="map-wrap">${mapSvg}</div>
-          <div class="map-legend">${legendHtml}</div>
+          <div class="hemicycle-wrap">
+            ${hemicycleSvg}
+          </div>
         </div>
-        <div class="kpi-grid">${kpiHtml}</div>
+        <div class="party-legend">${spainLegendHtml}</div>
       </div>
 
-      <div class="dispatch-panel">
-        <div class="panel-hdr">
-          <span>GLOBAL DISPATCHES · ALL 6 CONTINENTS</span>
-          <span class="panel-sub">PINS 7–22 · CONFIRMED 29 NOV</span>
-        </div>
-        <div class="dispatch-list">${dispatchesHtml}</div>
+      <div class="secondary-col">
+        <article class="sec-story">
+          <div class="kicker">${escapeHtml(TAIWAN_VOTE.kicker)}</div>
+          <h2 class="sec-head">${escapeHtml(TAIWAN_VOTE.headline)}</h2>
+          <div class="tw-stat-row">
+            <span class="tw-pct">${taiwanYesDisplay}</span>
+            <span class="tw-yes">YES OF VALID VOTES</span>
+          </div>
+          <div class="tw-bar-wrap">
+            <div class="tw-bar">
+              <div class="tw-bar-fill" style="width:${taiwanYesWidth}%"></div>
+              <div class="tw-bar-mid"></div>
+            </div>
+            <div class="tw-bar-meta">
+              <span>YES: 7,434,677 (61.99%)</span>
+              <span>NO: 4,557,768</span>
+            </div>
+          </div>
+          <p class="sec-note">${escapeHtml(TAIWAN_VOTE.note)}</p>
+        </article>
+
+        <article class="sec-story">
+          <div class="kicker is-accent">${escapeHtml(OPEC_STORY.kicker)}</div>
+          <h2 class="sec-head">${escapeHtml(OPEC_STORY.headline)}</h2>
+          <div class="opec-row">
+            <span class="opec-year">${escapeHtml(OPEC_STORY.figure)}</span>
+            <span class="opec-lbl">${escapeHtml(OPEC_STORY.figureLabel)}</span>
+          </div>
+          <p class="sec-note">${escapeHtml(OPEC_STORY.summary)}</p>
+        </article>
       </div>
+    </section>
+
+    <section class="mid-band" aria-label="Editorial world map and humanitarian global sidebar">
+      <div class="map-col">
+        <div class="kicker">GLOBAL DISPATCH MAP · SEVEN KEY LOCATIONS ACROSS SIX CONTINENTS</div>
+        <div class="map-frame">${worldMapSvg}</div>
+      </div>
+
+      <div class="global-col">
+        <article class="ebola-lead">
+          <div class="kicker is-accent">${escapeHtml(HUMANITARIAN_LEAD.kicker)}</div>
+          <div class="ebola-stat">
+            <span class="ebola-num">${escapeHtml(HUMANITARIAN_LEAD.figure)}</span>
+            <span class="ebola-unit">${escapeHtml(HUMANITARIAN_LEAD.unit)}</span>
+          </div>
+          <p class="side-body">${escapeHtml(HUMANITARIAN_LEAD.summary)}</p>
+        </article>
+        ${sidebarHtml}
+      </div>
+    </section>
+
+    <section class="brief-band" aria-label="Four global briefings">
+      ${briefingsHtml}
+    </section>
+
+    <section class="sport-band" aria-label="Three final sport results">
+      ${sportsHtml}
     </section>
 
     <footer class="footer">
-      <span>${escapeHtml(EDITION_META.footerLine)}</span>
-      <span class="footer-right">EDITION: 29 NOVEMBER 2026</span>
+      <span>${escapeHtml(EDITION_META.footerSources)}</span>
+      <span class="footer-right">${escapeHtml(EDITION_META.verifiedAt)}</span>
     </footer>
   </main>
 </body>
