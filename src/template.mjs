@@ -1,14 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
-  DISPATCH_STORIES,
   EDITION_META,
-  LEAD_STORIES,
-  MAP_LEGEND,
   PALETTE,
-  SPAIN_SEATS,
-  TAIWAN_TALLY,
+  SPAIN_BAR,
+  TAIWAN_BAR,
   UTC_TIMELINE,
+  VISUAL_PANELS,
 } from './stories.mjs';
 import { buildWorldMapSvg } from './world-map.mjs';
 
@@ -33,55 +31,64 @@ function loadImageDataUri(assetsDir, filename) {
   }
 }
 
-function renderLeadCard(story, assetsDir) {
-  const src = loadImageDataUri(assetsDir, story.imageFile);
-  return `
-    <article class="lead-card" style="--accent:${story.color}">
-      <header class="lead-bar">
-        <span class="lead-region">${escapeHtml(story.region)}</span>
-        <span class="lead-num">${story.id}</span>
-      </header>
-      <div class="lead-art">
-        <img src="${src}" alt="${escapeHtml(story.headline)}" />
-      </div>
-      <div class="lead-copy">
-        <h2 class="lead-title">${escapeHtml(story.headline)}</h2>
-        <p class="lead-summary">${escapeHtml(story.summary)}</p>
-      </div>
-    </article>`;
+function renderMiniBar(chartType) {
+  if (chartType === 'spain') {
+    const segs = SPAIN_BAR.segments
+      .map((s) => `<span class="seg" style="width:${s.pct.toFixed(2)}%;background:${s.color}"></span>`)
+      .join('');
+    return `
+      <div class="bar-row">
+        <div class="true-bar">
+          ${segs}
+          <span class="true-tick" style="left:${SPAIN_BAR.majorityPct.toFixed(2)}%"></span>
+        </div>
+        <span class="bar-tag">176 MAJ.</span>
+      </div>`;
+  }
+  if (chartType === 'taiwan') {
+    const yesW = TAIWAN_BAR.yesPct.toFixed(2);
+    const noW = (100 - TAIWAN_BAR.yesPct).toFixed(2);
+    return `
+      <div class="bar-row">
+        <div class="true-bar">
+          <span class="seg" style="width:${yesW}%;background:#0F766E"></span>
+          <span class="seg" style="width:${noW}%;background:#94A3B8"></span>
+          <span class="true-tick" style="left:50%"></span>
+        </div>
+        <span class="bar-tag">62% YES</span>
+      </div>`;
+  }
+  return '';
 }
 
-function renderDispatchItem(story) {
+function renderPanel(panel, assetsDir, mapSvg) {
+  const mediaHtml = panel.isMap
+    ? `<div class="panel-map">${mapSvg}</div>`
+    : `<div class="panel-art"><img src="${loadImageDataUri(assetsDir, panel.imageFile)}" alt="${escapeHtml(panel.headline)}" /></div>`;
+  const barHtml = renderMiniBar(panel.chart);
   return `
-    <article class="dispatch-item" style="--accent:${story.color}">
-      <span class="d-dot"></span>
-      <span class="d-place">${escapeHtml(story.place)}</span>
-      <span class="d-title">${escapeHtml(story.text)}</span>
+    <article class="visual-card" style="--accent:${panel.color}">
+      <header class="card-bar">
+        <span class="card-region">${escapeHtml(panel.region)}</span>
+        <span class="card-num">${panel.id}</span>
+      </header>
+      ${mediaHtml}
+      <div class="card-copy">
+        <h2 class="card-title">${escapeHtml(panel.headline)}</h2>
+        ${barHtml}
+        <p class="card-line">${escapeHtml(panel.line1)}</p>
+        <p class="card-line is-second">${escapeHtml(panel.line2)}</p>
+      </div>
     </article>`;
 }
 
 export function buildInfographicHtml(assetsDir) {
-  const leadsHtml = LEAD_STORIES.map((s) => renderLeadCard(s, assetsDir)).join('');
+  const mapSvg = buildWorldMapSvg(326, 152);
+  const panelsHtml = VISUAL_PANELS.map((p) => renderPanel(p, assetsDir, mapSvg)).join('');
   const timelineHtml = UTC_TIMELINE.map(
     (t) =>
       `<div class="utc-item"><span class="utc-time">${escapeHtml(t.time)}</span><span class="utc-lbl">${escapeHtml(t.label)}</span></div>`
   ).join('');
-  const dispatchesHtml = DISPATCH_STORIES.map(renderDispatchItem).join('');
-  const mapSvg = buildWorldMapSvg(386, 208);
-  const legendHtml = MAP_LEGEND.map(
-    (item) =>
-      `<span class="legend-chip"><i style="background:${item.color}"></i>${escapeHtml(item.label)}</span>`
-  ).join('');
-
-  const spainBarHtml = SPAIN_SEATS.segments
-    .map(
-      (seg) =>
-        `<span class="seg" style="width:${((seg.seats / SPAIN_SEATS.total) * 100).toFixed(2)}%;background:${seg.color}"></span>`
-    )
-    .join('');
-  const spainMajLeft = ((SPAIN_SEATS.majority / SPAIN_SEATS.total) * 100).toFixed(2);
-  const taiwanYesWidth = TAIWAN_TALLY.yesPct.toFixed(2);
-  const taiwanYesRound = Math.round(TAIWAN_TALLY.yesPct);
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -132,7 +139,7 @@ export function buildInfographicHtml(assetsDir) {
   }
   .brand-sub {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11.8px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.06em;
     color: ${PALETTE.gold};
@@ -172,10 +179,10 @@ export function buildInfographicHtml(assetsDir) {
     line-height: 1;
   }
 
-  /* Band 2: Bold 29 NOV UTC Chronology Strip (30px) */
+  /* Band 2: Bold 29 NOV UTC Chronology Strip (28px) */
   .utc-strip {
-    height: 30px;
-    flex: 0 0 30px;
+    height: 28px;
+    flex: 0 0 28px;
     background: ${PALETTE.navyMid};
     padding: 0 10px;
     display: flex;
@@ -210,23 +217,23 @@ export function buildInfographicHtml(assetsDir) {
   }
   .utc-lbl { font-size: 12.2px; font-weight: 700; color: #FFFFFF; }
 
-  /* Band 3: 6 MASSIVE Illustrated Lead Cards (3x2 = 468px, ZERO fine print!) */
-  .lead-grid {
-    height: 468px;
-    flex: 0 0 468px;
+  /* Band 3: 3x3 PURE VISUAL POSTER GRID (874px -> 9 massive 329x286px panels, ZERO tiny lists!) */
+  .poster-grid {
+    flex: 1 1 auto;
+    min-height: 0;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(2, 1fr);
+    grid-template-rows: repeat(3, 1fr);
     gap: 7px;
   }
-  .lead-card {
+  .visual-card {
     background: ${PALETTE.card};
     border: 1.2px solid ${PALETTE.border};
     display: flex;
     flex-direction: column;
     overflow: hidden;
   }
-  .lead-bar {
+  .card-bar {
     height: 24px;
     flex: 0 0 24px;
     background: var(--accent);
@@ -236,13 +243,13 @@ export function buildInfographicHtml(assetsDir) {
     align-items: center;
     justify-content: space-between;
   }
-  .lead-region {
+  .card-region {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 12px;
+    font-size: 12.2px;
     font-weight: 700;
     letter-spacing: 0.07em;
   }
-  .lead-num {
+  .card-num {
     width: 17px;
     height: 17px;
     border-radius: 50%;
@@ -255,146 +262,54 @@ export function buildInfographicHtml(assetsDir) {
     align-items: center;
     justify-content: center;
   }
-  .lead-art {
-    height: 140px;
-    flex: 0 0 140px;
+  .panel-art {
+    height: 150px;
+    flex: 0 0 150px;
     overflow: hidden;
     background: #E2E8F0;
     border-bottom: 1px solid ${PALETTE.border};
   }
-  .lead-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .lead-copy {
+  .panel-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .panel-map {
+    height: 150px;
+    flex: 0 0 150px;
+    overflow: hidden;
+    background: ${PALETTE.sea};
+    border-bottom: 1px solid ${PALETTE.border};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .panel-map svg { display: block; width: 100%; height: 150px; }
+
+  .card-copy {
     flex: 1 1 auto;
-    padding: 5px 10px 5px;
+    padding: 6px 10px 6px;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    gap: 3px;
+    justify-content: space-between;
+    gap: 2px;
     background: ${PALETTE.card};
+    min-height: 0;
+    overflow: hidden;
   }
-  .lead-title {
+  .card-title {
     font-family: Georgia, Cambria, 'Times New Roman', serif;
-    font-size: 19.2px;
+    font-size: 19.6px;
     font-weight: 700;
-    line-height: 1.08;
+    line-height: 1.06;
     color: ${PALETTE.ink};
     white-space: nowrap;
     overflow: hidden;
   }
-  .lead-summary {
-    font-size: 13.8px;
-    font-weight: 700;
-    line-height: 1.18;
-    color: #16263A;
-  }
-
-  /* Band 4: Lower Visual Powerhouse (Map + 2 Big True Charts | 11 ULTRA-BOLD 15px Dispatches) */
-  .lower-band {
-    flex: 1 1 auto;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 390px 1fr;
+  .bar-row {
+    display: flex;
+    align-items: center;
     gap: 7px;
   }
-  .left-col {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-height: 0;
-  }
-  .map-box {
-    flex: 0 0 256px;
-    background: ${PALETTE.card};
-    border: 1.2px solid ${PALETTE.border};
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .panel-hdr {
-    height: 24px;
-    flex: 0 0 24px;
-    background: ${PALETTE.navy};
-    color: #FFFFFF;
-    padding: 0 10px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 12px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-  }
-  .panel-sub { color: ${PALETTE.gold}; font-size: 11px; }
-  .map-wrap {
-    flex: 1 1 auto;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: ${PALETTE.sea};
-  }
-  .map-wrap svg { display: block; width: 386px; height: 208px; }
-  .map-legend {
-    height: 21px;
-    flex: 0 0 21px;
-    background: ${PALETTE.rowAlt};
-    border-top: 1px solid ${PALETTE.border};
-    padding: 0 8px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .legend-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 10.6px;
-    font-weight: 700;
-    color: ${PALETTE.ink};
-  }
-  .legend-chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-
-  /* Two Large, Ultra-Legible True Proportional Vote Charts */
-  .kpi-grid {
-    flex: 1 1 auto;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 6px;
-  }
-  .kpi-box {
-    background: ${PALETTE.card};
-    border: 1.2px solid ${PALETTE.border};
-    border-top: 3.5px solid var(--kcolor);
-    padding: 8px 10px 7px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-  }
-  .kpi-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
-  .kpi-val {
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 31px;
-    font-weight: 700;
-    line-height: 0.9;
-    color: var(--kcolor);
-  }
-  .kpi-tag {
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 10.6px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: ${PALETTE.muted};
-  }
-  .kpi-lbl {
-    font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 12.2px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    color: ${PALETTE.ink};
-  }
   .true-bar {
-    height: 12px;
-    width: 100%;
+    flex: 1 1 auto;
+    height: 8px;
     display: flex;
     position: relative;
     background: #DCE3EC;
@@ -405,74 +320,33 @@ export function buildInfographicHtml(assetsDir) {
     position: absolute;
     top: 0;
     bottom: 0;
-    width: 2.2px;
+    width: 2px;
     background: #FFFFFF;
-    box-shadow: 0 0 0 0.7px #081220;
+    box-shadow: 0 0 0 0.6px #081220;
   }
-  .kpi-sub {
-    font-size: 11.8px;
-    font-weight: 700;
-    color: ${PALETTE.ink};
-    line-height: 1.1;
-    white-space: nowrap;
-  }
-
-  /* Pure White ULTRA-BOLD 11-Row Dispatch Ledger (15.0px BOLD!) */
-  .dispatch-panel {
-    background: ${PALETTE.card};
-    border: 1.2px solid ${PALETTE.border};
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    min-width: 0;
-  }
-  .dispatch-list {
-    flex: 1 1 auto;
-    display: grid;
-    grid-template-rows: repeat(11, 1fr);
-    min-width: 0;
-  }
-  .dispatch-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 10px;
-    border-bottom: 1px solid #E2E8F0;
-    min-width: 0;
-    overflow: hidden;
-    background: ${PALETTE.card};
-  }
-  .dispatch-item:nth-child(even) { background: ${PALETTE.rowAlt}; }
-  .dispatch-item:last-child { border-bottom: none; }
-  .d-dot {
-    flex: 0 0 8px;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-  }
-  .d-place {
-    flex: 0 0 92px;
+  .bar-tag {
+    flex: 0 0 auto;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 12.6px;
+    font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.04em;
     color: var(--accent);
     white-space: nowrap;
   }
-  .d-title {
-    flex: 1 1 auto;
-    min-width: 0;
-    font-family: 'Segoe UI', Arial, sans-serif;
-    font-size: 15px;
+  .card-line {
+    font-size: 13.8px;
     font-weight: 700;
-    color: ${PALETTE.ink};
+    line-height: 1.18;
+    color: ${PALETTE.body};
     white-space: nowrap;
     overflow: hidden;
-    text-overflow: ellipsis;
+  }
+  .card-line.is-second {
+    padding-top: 3px;
+    border-top: 1px solid #E2E8F0;
+    color: #1E293B;
   }
 
-  /* Band 5: Crisp Editorial Footer (19px) */
+  /* Band 4: Crisp Editorial Footer (19px) */
   .footer {
     height: 19px;
     flex: 0 0 19px;
@@ -511,58 +385,8 @@ export function buildInfographicHtml(assetsDir) {
       <div class="utc-track">${timelineHtml}</div>
     </section>
 
-    <section class="lead-grid" aria-label="Six large illustrated global lead stories">
-      ${leadsHtml}
-    </section>
-
-    <section class="lower-band" aria-label="World dispatch map, verified charts, and 11 ultra-bold dispatches">
-      <div class="left-col">
-        <div class="map-box">
-          <div class="panel-hdr">
-            <span>GLOBAL DISPATCH MAP</span>
-            <span class="panel-sub">ALL 6 CONTINENTS</span>
-          </div>
-          <div class="map-wrap">${mapSvg}</div>
-          <div class="map-legend">${legendHtml}</div>
-        </div>
-
-        <div class="kpi-grid">
-          <div class="kpi-box" style="--kcolor:#1B4D7E">
-            <div class="kpi-top">
-              <span class="kpi-val">186/350</span>
-              <span class="kpi-tag">176 MAJ.</span>
-            </div>
-            <div class="kpi-lbl">SPAIN RIGHT BLOC</div>
-            <div class="true-bar">
-              ${spainBarHtml}
-              <span class="true-tick" style="left:${spainMajLeft}%"></span>
-            </div>
-            <div class="kpi-sub">PP 132 · Vox 52 · PSOE 116</div>
-          </div>
-
-          <div class="kpi-box" style="--kcolor:#0F766E">
-            <div class="kpi-top">
-              <span class="kpi-val">${taiwanYesRound}% YES</span>
-              <span class="kpi-tag">FINAL</span>
-            </div>
-            <div class="kpi-lbl">TAIWAN NUCLEAR</div>
-            <div class="true-bar">
-              <span class="seg" style="width:${taiwanYesWidth}%;background:#0F766E"></span>
-              <span class="seg" style="width:${(100 - TAIWAN_TALLY.yesPct).toFixed(2)}%;background:#94A3B8"></span>
-              <span class="true-tick" style="left:50%"></span>
-            </div>
-            <div class="kpi-sub">7.4M Yes · 4.6M No</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="dispatch-panel">
-        <div class="panel-hdr">
-          <span>WORLD DISPATCHES · ALL 6 CONTINENTS</span>
-          <span class="panel-sub">11 KEY BRIEFS · 29 NOV</span>
-        </div>
-        <div class="dispatch-list">${dispatchesHtml}</div>
-      </div>
+    <section class="poster-grid" aria-label="Nine visual editorial panels covering 25 verified world stories across six continents">
+      ${panelsHtml}
     </section>
 
     <footer class="footer">

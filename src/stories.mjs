@@ -1,12 +1,12 @@
 export const PALETTE = Object.freeze({
-  canvas: '#E9EEF4',
+  canvas: '#E8EEF4',
   card: '#FFFFFF',
-  rowAlt: '#F3F7FB',
   navy: '#0E1E34',
   navyMid: '#192E4A',
   ink: '#081220',
+  body: '#112034',
   muted: '#334155',
-  border: '#C4CEDB',
+  border: '#C3CEDB',
   crimson: '#C42626',
   gold: '#F2C94C',
   sea: '#D6E7F4',
@@ -16,7 +16,7 @@ export const PALETTE = Object.freeze({
 
 export const EDITION_META = Object.freeze({
   masthead: 'THE WORLD · 29 NOV 2026',
-  subLabel: '25 VERIFIED STORIES · ALL 6 CONTINENTS · POLITICS · ENERGY · HEALTH · SPACE · SPORT',
+  subLabel: '25 VERIFIED STORIES · ALL 6 CONTINENTS · 9 VISUAL PANELS · SUNDAY EDITION',
   dayNumber: '29',
   weekday: 'SUNDAY',
   monthYear: 'NOVEMBER 2026',
@@ -28,7 +28,7 @@ export const EDITION_META = Object.freeze({
 export const UTC_TIMELINE = Object.freeze([
   { time: '00:00', label: 'EU Euro 7' },
   { time: '08:00', label: 'Taiwan 62%' },
-  { time: '11:00', label: 'Swiss Vote' },
+  { time: '11:00', label: 'Swiss 54%' },
   { time: '14:00', label: 'OPEC+ 2027' },
   { time: '15:47', label: 'NASA ISS' },
   { time: '18:00', label: 'Rugby & F1' },
@@ -36,35 +36,33 @@ export const UTC_TIMELINE = Object.freeze([
 ]);
 
 // Spain 350-seat Congress of Deputies (provisional >99% count; Sánchez conceded)
-export const SPAIN_SEATS = Object.freeze({
-  total: 350,
-  majority: 176,
-  rightTotal: 186,
+export const SPAIN_BAR = Object.freeze({
+  majorityPct: (176 / 350) * 100,
   segments: Object.freeze([
-    { label: 'PP 132', seats: 132, color: '#1D4ED8' },
-    { label: 'Vox 52', seats: 52, color: '#15803D' },
-    { label: 'UPN 2', seats: 2, color: '#0F766E' },
-    { label: 'PSOE 116', seats: 116, color: '#C42626' },
-    { label: 'Others 48', seats: 48, color: '#94A3B8' },
+    { pct: (132 / 350) * 100, color: '#1D4ED8' }, // PP 132
+    { pct: (52 / 350) * 100, color: '#15803D' },  // Vox 52
+    { pct: (2 / 350) * 100, color: '#0F766E' },   // UPN 2
+    { pct: (116 / 350) * 100, color: '#C42626' }, // PSOE 116
+    { pct: (48 / 350) * 100, color: '#94A3B8' },  // Others 48
   ]),
 });
 
-// Taiwan Referendum 22 (official CEC valid totals: 7.4M Yes vs 4.6M No = 62%)
-export const TAIWAN_TALLY = Object.freeze({
-  yesVotes: 7434677,
-  noVotes: 4557768,
+// Taiwan Referendum 22 (official CEC valid totals: 7.4M Yes vs 4.6M No = 61.99%)
+export const TAIWAN_BAR = Object.freeze({
   yesPct: (7434677 / (7434677 + 4557768)) * 100,
 });
 
-// 6 Massive Illustrated Lead Cards (3x2 = 468px height, 136px art + 19.5px title + 14.5px bold subhead!)
-export const LEAD_STORIES = Object.freeze([
+// 8 Bespoke Illustrated Panels + Panel 9 Clean 6-Continent World Map = 9-Panel 3x3 Visual Poster!
+export const VISUAL_PANELS = Object.freeze([
   {
     id: 1,
-    region: 'EUROPE · SPAIN ELECTION',
+    region: 'EUROPE · ELECTIONS',
     color: '#1B4D7E',
     imageFile: 'hero_spain_swiss.png',
     headline: 'Spain Right Wins 186/350',
-    summary: 'PP & Vox clear 176; PM Sánchez concedes',
+    chart: 'spain',
+    line1: 'PP 132 & Vox 52 clear 176; Sánchez concedes',
+    line2: 'Swiss 54% ease arms exports & ban fireworks',
   },
   {
     id: 2,
@@ -72,74 +70,89 @@ export const LEAD_STORIES = Object.freeze([
     color: '#B92B27',
     imageFile: 'hero_opec_energy.png',
     headline: 'OPEC+ Defers 2027 Quotas',
-    summary: 'Gulf conflict stalls talks; Iran claims tanker hits',
+    chart: null,
+    line1: 'Gulf war stalls talks; Iran claims tanker hits',
+    line2: 'Pakistan sends Saudi troops; UN Gaza plea',
   },
   {
     id: 3,
-    region: 'EAST ASIA · REFERENDUM',
+    region: 'ASIA · VOTE & TRADE',
     color: '#0F766E',
     imageFile: 'hero_asiapacific.png',
     headline: 'Taiwan: 62% Back Nuclear',
-    summary: 'Voters back policy shift; KMT holds Taipei',
+    chart: 'taiwan',
+    line1: '7.4M Yes policy shift; KMT holds Taipei',
+    line2: 'China, India, Japan & Korea dispute US tariffs',
   },
   {
     id: 4,
+    region: 'AFRICA · HEALTH & CRISIS',
+    color: '#B45309',
+    imageFile: 'hero_africa_health.png',
+    headline: 'DR Congo Ebola Tops 6,000',
+    chart: null,
+    line1: 'Outbreak climbs; Uganda began mRNA trial',
+    line2: 'Nigeria raid kills 14+; Sudan rejects split',
+  },
+  {
+    id: 5,
     region: 'AMERICAS · SPACE & QUAKE',
     color: '#5B3E8E',
     imageFile: 'hero_americas_space.png',
     headline: 'NASA Launches ISS Cargo',
-    summary: 'Falcon 9 lifts Cygnus XL; M5.0 quake hits LA',
-  },
-  {
-    id: 5,
-    region: 'AFRICA · PUBLIC HEALTH',
-    color: '#B45309',
-    imageFile: 'hero_africa_health.png',
-    headline: 'DR Congo Ebola Tops 6,000',
-    summary: 'Outbreak climbs; Uganda began mRNA trial',
+    chart: null,
+    line1: 'Falcon 9 lifts Cygnus XL; M5.0 hits LA',
+    line2: 'Mexico DEA row; Peru floods; US chip review',
   },
   {
     id: 6,
-    region: 'GLOBAL SPORT · FINALS',
-    color: '#1E6B45',
+    region: 'OCEANIA · POLITICS',
+    color: '#157347',
+    imageFile: 'hero_oceania_victoria.png',
+    headline: 'Coalition Wins Victoria',
+    chart: null,
+    line1: 'Jess Wilson flips state; NZ tied 65–65',
+    line2: 'Australia & Solomon Islands sign security pact',
+  },
+  {
+    id: 7,
+    region: 'GLOBAL · WAR & JUSTICE',
+    color: '#881337',
+    imageFile: 'hero_world_diplomacy.png',
+    headline: 'Ukraine Strikes & ICC Trial',
+    chart: null,
+    line1: 'Drone strikes kill 4; Zelensky raps Trump',
+    line2: 'Duterte ICC crimes-against-humanity trial',
+  },
+  {
+    id: 8,
+    region: 'SPORT & EU CLIMATE',
+    color: '#1E5B3A',
     imageFile: 'hero_sport_climate.png',
     headline: 'France 40–34; Antonelli Wins',
-    summary: 'Twickenham rugby win; Italy wins Davis Cup',
+    chart: null,
+    line1: 'Twickenham rugby, F1 Qatar; Davis Cup 2–1',
+    line2: 'Arsenal 2–2 Man City; EU Euro 7 caps begin',
+  },
+  {
+    id: 9,
+    region: 'WORLD MAP · ALL 6 CONTINENTS',
+    color: '#0E1E34',
+    imageFile: null,
+    isMap: true,
+    headline: 'South Asia & Latin America',
+    chart: null,
+    line1: 'Afghan Kunar blast kills 10; Dhaka clashes kill 2',
+    line2: 'Guatemala 1982 war arrest; Falklands oil ruling',
   },
 ]);
 
-// 8 clean, large-font labeled map callouts spanning all 6 continents
+// 6 ultra-clean, large-font (13.5px BOLD!) continent pins for Panel 9 Map — ZERO crowding!
 export const MAP_CALLOUTS = Object.freeze([
-  { id: 'madrid', label: 'Madrid', sub: '186/350', lon: -3.7, lat: 40.4, dx: -12, dy: -16, align: 'end', color: '#1B4D7E' },
-  { id: 'kyiv', label: 'Kyiv', sub: 'Strikes', lon: 30.5, lat: 50.4, dx: 8, dy: -14, align: 'start', color: '#B92B27' },
-  { id: 'hormuz', label: 'Hormuz', sub: 'OPEC+', lon: 56.2, lat: 26.5, dx: 2, dy: 19, align: 'start', color: '#B92B27' },
-  { id: 'taipei', label: 'Taipei', sub: '62% Yes', lon: 121.5, lat: 25.0, dx: -10, dy: -15, align: 'end', color: '#0F766E' },
-  { id: 'drc', label: 'DR Congo', sub: '6,000+', lon: 23.6, lat: -2.5, dx: -12, dy: 18, align: 'end', color: '#B45309' },
-  { id: 'florida', label: 'Florida', sub: 'NASA', lon: -80.6, lat: 28.5, dx: -10, dy: -14, align: 'end', color: '#5B3E8E' },
-  { id: 'piura', label: 'Peru', sub: 'Floods', lon: -80.6, lat: -5.2, dx: -10, dy: 16, align: 'end', color: '#5B3E8E' },
-  { id: 'victoria', label: 'Victoria', sub: 'Coalition', lon: 145.0, lat: -37.8, dx: -10, dy: 12, align: 'end', color: '#1E6B45' },
-]);
-
-export const MAP_LEGEND = Object.freeze([
-  { label: 'Europe', color: '#1B4D7E' },
-  { label: 'M. East', color: '#B92B27' },
-  { label: 'Asia', color: '#0F766E' },
-  { label: 'Africa', color: '#B45309' },
-  { label: 'Americas', color: '#5B3E8E' },
-  { label: 'Oceania', color: '#1E6B45' },
-]);
-
-// 11 ULTRA-BOLD 15.0px single-line dispatches on pure white — READABLE EVEN AT 300px!
-export const DISPATCH_STORIES = Object.freeze([
-  { place: 'SWITZERLAND', color: '#1B4D7E', text: 'Voters ease arms exports (54%) & ban fireworks' },
-  { place: 'EU CLIMATE', color: '#1B4D7E', text: 'Euro 7 emission caps begin for new cars & vans' },
-  { place: 'UKRAINE', color: '#B92B27', text: 'Overnight drone strikes kill 4; Zelensky raps Trump' },
-  { place: 'THE HAGUE', color: '#1B4D7E', text: 'ICC opens Duterte crimes-against-humanity trial' },
-  { place: 'UN · GULF', color: '#B92B27', text: 'UN Palestinian Day plea; Pakistan sends Saudi troops' },
-  { place: 'ASIA TRADE', color: '#0F766E', text: 'China, India, Japan & S. Korea dispute US tariffs' },
-  { place: 'SOUTH ASIA', color: '#0F766E', text: 'Afghan Kunar blast kills 10; Dhaka clashes kill 2' },
-  { place: 'OCEANIA', color: '#1E6B45', text: 'Coalition wins Victoria; NZ tied; Solomons pact' },
-  { place: 'AFRICA', color: '#B45309', text: 'Nigeria Borgu raid kills 14+; Sudan rejects split' },
-  { place: 'AMERICAS', color: '#5B3E8E', text: 'Mexico DEA protest; Peru floods; Guatemala arrest' },
-  { place: 'SPORT · TECH', color: '#1E6B45', text: 'Arsenal 2–2 Man City; MotoGP finale; US chip review' },
+  { id: 'madrid', label: 'Madrid', lon: -3.7, lat: 40.4, dx: -10, dy: -12, align: 'end', color: '#1B4D7E' },
+  { id: 'hormuz', label: 'Hormuz', lon: 56.2, lat: 26.5, dx: 6, dy: 16, align: 'start', color: '#B92B27' },
+  { id: 'taipei', label: 'Taipei', lon: 121.5, lat: 25.0, dx: -10, dy: -12, align: 'end', color: '#0F766E' },
+  { id: 'drc', label: 'DR Congo', lon: 23.6, lat: -2.5, dx: -10, dy: 16, align: 'end', color: '#B45309' },
+  { id: 'florida', label: 'Americas', lon: -84.0, lat: 25.0, dx: -8, dy: -12, align: 'end', color: '#5B3E8E' },
+  { id: 'victoria', label: 'Victoria', lon: 145.0, lat: -37.8, dx: -10, dy: 10, align: 'end', color: '#157347' },
 ]);
