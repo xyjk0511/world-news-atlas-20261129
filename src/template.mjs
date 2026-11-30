@@ -67,13 +67,12 @@ export function buildInfographicHtml(assetsDir) {
       `<div class="utc-item"><span class="utc-time">${escapeHtml(t.time)}</span><span class="utc-lbl">${escapeHtml(t.label)}</span></div>`
   ).join('');
   const dispatchesHtml = DISPATCH_STORIES.map(renderDispatchItem).join('');
-  const mapSvg = buildWorldMapSvg(368, 200);
+  const mapSvg = buildWorldMapSvg(386, 208);
   const legendHtml = MAP_LEGEND.map(
     (item) =>
       `<span class="legend-chip"><i style="background:${item.color}"></i>${escapeHtml(item.label)}</span>`
   ).join('');
 
-  // True proportional 350-seat stacked bar for Spain Congress (exact 176/350 = 50.29% majority tick)
   const spainBarHtml = SPAIN_SEATS.segments
     .map(
       (seg) =>
@@ -88,7 +87,7 @@ export function buildInfographicHtml(assetsDir) {
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<title>${escapeHtml(EDITION_META.masthead)} — ${escapeHtml(EDITION_META.dayNumber)} ${escapeHtml(EDITION_META.monthYear)}</title>
+<title>${escapeHtml(EDITION_META.masthead)}</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
@@ -110,10 +109,10 @@ export function buildInfographicHtml(assetsDir) {
     background: ${PALETTE.canvas};
   }
 
-  /* Band 1: Iconic Deep Navy Masthead + Proven 40/40 Crimson Date Badge (68px) */
+  /* Band 1: Triple-Locked Date Masthead (70px) */
   .masthead {
-    height: 68px;
-    flex: 0 0 68px;
+    height: 70px;
+    flex: 0 0 70px;
     background: ${PALETTE.navy};
     border-top: 4px solid ${PALETTE.crimson};
     border-bottom: 2px solid ${PALETTE.gold};
@@ -125,17 +124,17 @@ export function buildInfographicHtml(assetsDir) {
   .brand-left { display: flex; flex-direction: column; gap: 3px; }
   .brand-title {
     font-family: Georgia, Cambria, 'Times New Roman', serif;
-    font-size: 37px;
+    font-size: 38px;
     font-weight: 700;
-    letter-spacing: 0.025em;
+    letter-spacing: 0.02em;
     color: #FFFFFF;
     line-height: 1;
   }
   .brand-sub {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11.4px;
+    font-size: 11.8px;
     font-weight: 700;
-    letter-spacing: 0.07em;
+    letter-spacing: 0.06em;
     color: ${PALETTE.gold};
   }
   .date-badge {
@@ -149,16 +148,16 @@ export function buildInfographicHtml(assetsDir) {
   }
   .date-num {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 46px;
+    font-size: 48px;
     font-weight: 700;
-    line-height: 0.85;
+    line-height: 0.84;
     color: #FFFFFF;
     letter-spacing: -0.02em;
   }
   .date-stack { display: flex; flex-direction: column; gap: 2px; }
   .date-day {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: 0.09em;
     color: ${PALETTE.gold};
@@ -166,14 +165,14 @@ export function buildInfographicHtml(assetsDir) {
   }
   .date-month {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 15.5px;
+    font-size: 16px;
     font-weight: 700;
     letter-spacing: 0.06em;
     color: #FFFFFF;
     line-height: 1;
   }
 
-  /* Band 2: Bold 300px-Legible Sunday UTC Chronology Strip (30px) */
+  /* Band 2: Bold 29 NOV UTC Chronology Strip (30px) */
   .utc-strip {
     height: 30px;
     flex: 0 0 30px;
@@ -188,10 +187,10 @@ export function buildInfographicHtml(assetsDir) {
     background: ${PALETTE.gold};
     color: ${PALETTE.navy};
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11px;
+    font-size: 11.4px;
     font-weight: 700;
     letter-spacing: 0.06em;
-    padding: 2px 7px;
+    padding: 2px 8px;
     border-radius: 2px;
   }
   .utc-track {
@@ -205,16 +204,16 @@ export function buildInfographicHtml(assetsDir) {
   .utc-item { display: flex; align-items: baseline; gap: 4px; white-space: nowrap; }
   .utc-time {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 12px;
+    font-size: 12.6px;
     font-weight: 700;
     color: ${PALETTE.gold};
   }
-  .utc-lbl { font-size: 11.8px; font-weight: 700; color: #FFFFFF; }
+  .utc-lbl { font-size: 12.2px; font-weight: 700; color: #FFFFFF; }
 
-  /* Band 3: 6 Large Illustrated Lead Cards (3x2 = 434px, iconic 300px visual poster!) */
+  /* Band 3: 6 MASSIVE Illustrated Lead Cards (3x2 = 468px, ZERO fine print!) */
   .lead-grid {
-    height: 434px;
-    flex: 0 0 434px;
+    height: 468px;
+    flex: 0 0 468px;
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(2, 1fr);
@@ -228,37 +227,37 @@ export function buildInfographicHtml(assetsDir) {
     overflow: hidden;
   }
   .lead-bar {
-    height: 22px;
-    flex: 0 0 22px;
+    height: 24px;
+    flex: 0 0 24px;
     background: var(--accent);
     color: #FFFFFF;
-    padding: 0 9px;
+    padding: 0 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
   .lead-region {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11.4px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.07em;
   }
   .lead-num {
-    width: 16px;
-    height: 16px;
+    width: 17px;
+    height: 17px;
     border-radius: 50%;
     background: rgba(255, 255, 255, 0.25);
     color: #FFFFFF;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 10.8px;
+    font-size: 11.4px;
     font-weight: 700;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
   .lead-art {
-    height: 118px;
-    flex: 0 0 118px;
+    height: 140px;
+    flex: 0 0 140px;
     overflow: hidden;
     background: #E2E8F0;
     border-bottom: 1px solid ${PALETTE.border};
@@ -275,26 +274,26 @@ export function buildInfographicHtml(assetsDir) {
   }
   .lead-title {
     font-family: Georgia, Cambria, 'Times New Roman', serif;
-    font-size: 17.8px;
+    font-size: 19.2px;
     font-weight: 700;
-    line-height: 1.1;
+    line-height: 1.08;
     color: ${PALETTE.ink};
     white-space: nowrap;
     overflow: hidden;
   }
   .lead-summary {
-    font-size: 12.8px;
+    font-size: 13.8px;
     font-weight: 700;
-    line-height: 1.22;
+    line-height: 1.18;
     color: #16263A;
   }
 
-  /* Band 4: Lower 2-Column Powerhouse (Map + True Proportional Charts | 14 Bold Pure-White Dispatches) */
+  /* Band 4: Lower Visual Powerhouse (Map + 2 Big True Charts | 11 ULTRA-BOLD 15px Dispatches) */
   .lower-band {
     flex: 1 1 auto;
     min-height: 0;
     display: grid;
-    grid-template-columns: 372px 1fr;
+    grid-template-columns: 390px 1fr;
     gap: 7px;
   }
   .left-col {
@@ -304,7 +303,7 @@ export function buildInfographicHtml(assetsDir) {
     min-height: 0;
   }
   .map-box {
-    flex: 0 0 245px;
+    flex: 0 0 256px;
     background: ${PALETTE.card};
     border: 1.2px solid ${PALETTE.border};
     display: flex;
@@ -312,20 +311,20 @@ export function buildInfographicHtml(assetsDir) {
     overflow: hidden;
   }
   .panel-hdr {
-    height: 22px;
-    flex: 0 0 22px;
+    height: 24px;
+    flex: 0 0 24px;
     background: ${PALETTE.navy};
     color: #FFFFFF;
-    padding: 0 9px;
+    padding: 0 10px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11.2px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 0.08em;
   }
-  .panel-sub { color: ${PALETTE.gold}; font-size: 10.4px; }
+  .panel-sub { color: ${PALETTE.gold}; font-size: 11px; }
   .map-wrap {
     flex: 1 1 auto;
     display: flex;
@@ -333,10 +332,10 @@ export function buildInfographicHtml(assetsDir) {
     justify-content: center;
     background: ${PALETTE.sea};
   }
-  .map-wrap svg { display: block; width: 368px; height: 200px; }
+  .map-wrap svg { display: block; width: 386px; height: 208px; }
   .map-legend {
-    height: 19px;
-    flex: 0 0 19px;
+    height: 21px;
+    flex: 0 0 21px;
     background: ${PALETTE.rowAlt};
     border-top: 1px solid ${PALETTE.border};
     padding: 0 8px;
@@ -349,25 +348,24 @@ export function buildInfographicHtml(assetsDir) {
     align-items: center;
     gap: 4px;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 10px;
+    font-size: 10.6px;
     font-weight: 700;
     color: ${PALETTE.ink};
   }
-  .legend-chip i { width: 7.5px; height: 7.5px; border-radius: 50%; display: inline-block; }
+  .legend-chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 
-  /* 2x2 Honest Data & Stat Tiles (ZERO fake progress bars!) */
+  /* Two Large, Ultra-Legible True Proportional Vote Charts */
   .kpi-grid {
     flex: 1 1 auto;
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: repeat(2, 1fr);
     gap: 6px;
   }
   .kpi-box {
     background: ${PALETTE.card};
     border: 1.2px solid ${PALETTE.border};
-    border-top: 3px solid var(--kcolor);
-    padding: 6px 8px 5px;
+    border-top: 3.5px solid var(--kcolor);
+    padding: 8px 10px 7px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -375,27 +373,27 @@ export function buildInfographicHtml(assetsDir) {
   .kpi-top { display: flex; align-items: baseline; justify-content: space-between; gap: 4px; }
   .kpi-val {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 25px;
+    font-size: 31px;
     font-weight: 700;
-    line-height: 0.92;
+    line-height: 0.9;
     color: var(--kcolor);
   }
   .kpi-tag {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 9.8px;
+    font-size: 10.6px;
     font-weight: 700;
     letter-spacing: 0.04em;
     color: ${PALETTE.muted};
   }
   .kpi-lbl {
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 10.6px;
+    font-size: 12.2px;
     font-weight: 700;
     letter-spacing: 0.04em;
     color: ${PALETTE.ink};
   }
   .true-bar {
-    height: 9px;
+    height: 12px;
     width: 100%;
     display: flex;
     position: relative;
@@ -407,19 +405,19 @@ export function buildInfographicHtml(assetsDir) {
     position: absolute;
     top: 0;
     bottom: 0;
-    width: 2px;
+    width: 2.2px;
     background: #FFFFFF;
-    box-shadow: 0 0 0 0.6px #091322;
+    box-shadow: 0 0 0 0.7px #081220;
   }
   .kpi-sub {
-    font-size: 10px;
+    font-size: 11.8px;
     font-weight: 700;
-    color: ${PALETTE.muted};
+    color: ${PALETTE.ink};
     line-height: 1.1;
     white-space: nowrap;
   }
 
-  /* Pure White Ultra-Bold 14-Row Dispatch Ledger */
+  /* Pure White ULTRA-BOLD 11-Row Dispatch Ledger (15.0px BOLD!) */
   .dispatch-panel {
     background: ${PALETTE.card};
     border: 1.2px solid ${PALETTE.border};
@@ -431,14 +429,14 @@ export function buildInfographicHtml(assetsDir) {
   .dispatch-list {
     flex: 1 1 auto;
     display: grid;
-    grid-template-rows: repeat(14, 1fr);
+    grid-template-rows: repeat(11, 1fr);
     min-width: 0;
   }
   .dispatch-item {
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 0 9px;
+    gap: 8px;
+    padding: 0 10px;
     border-bottom: 1px solid #E2E8F0;
     min-width: 0;
     overflow: hidden;
@@ -447,16 +445,16 @@ export function buildInfographicHtml(assetsDir) {
   .dispatch-item:nth-child(even) { background: ${PALETTE.rowAlt}; }
   .dispatch-item:last-child { border-bottom: none; }
   .d-dot {
-    flex: 0 0 7px;
-    width: 7px;
-    height: 7px;
+    flex: 0 0 8px;
+    width: 8px;
+    height: 8px;
     border-radius: 50%;
     background: var(--accent);
   }
   .d-place {
-    flex: 0 0 82px;
+    flex: 0 0 92px;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 11.6px;
+    font-size: 12.6px;
     font-weight: 700;
     letter-spacing: 0.04em;
     color: var(--accent);
@@ -466,7 +464,7 @@ export function buildInfographicHtml(assetsDir) {
     flex: 1 1 auto;
     min-width: 0;
     font-family: 'Segoe UI', Arial, sans-serif;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 700;
     color: ${PALETTE.ink};
     white-space: nowrap;
@@ -474,17 +472,17 @@ export function buildInfographicHtml(assetsDir) {
     text-overflow: ellipsis;
   }
 
-  /* Band 5: Clean Editorial Footer (17px) */
+  /* Band 5: Crisp Editorial Footer (19px) */
   .footer {
-    height: 17px;
-    flex: 0 0 17px;
+    height: 19px;
+    flex: 0 0 19px;
     border-top: 1.2px solid ${PALETTE.border};
     padding: 2px 2px 0;
     display: flex;
     align-items: center;
     justify-content: space-between;
     font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
-    font-size: 9.8px;
+    font-size: 10.6px;
     font-weight: 700;
     letter-spacing: 0.05em;
     color: ${PALETTE.muted};
@@ -513,11 +511,11 @@ export function buildInfographicHtml(assetsDir) {
       <div class="utc-track">${timelineHtml}</div>
     </section>
 
-    <section class="lead-grid" aria-label="Six illustrated global lead stories">
+    <section class="lead-grid" aria-label="Six large illustrated global lead stories">
       ${leadsHtml}
     </section>
 
-    <section class="lower-band" aria-label="World dispatch map, verified charts, and 14 bold single-line dispatches">
+    <section class="lower-band" aria-label="World dispatch map, verified charts, and 11 ultra-bold dispatches">
       <div class="left-col">
         <div class="map-box">
           <div class="panel-hdr">
@@ -534,52 +532,34 @@ export function buildInfographicHtml(assetsDir) {
               <span class="kpi-val">186/350</span>
               <span class="kpi-tag">176 MAJ.</span>
             </div>
-            <div class="kpi-lbl">SPAIN RIGHT BLOC (&gt;99%)</div>
+            <div class="kpi-lbl">SPAIN RIGHT BLOC</div>
             <div class="true-bar">
               ${spainBarHtml}
               <span class="true-tick" style="left:${spainMajLeft}%"></span>
             </div>
-            <div class="kpi-sub">PP 132 · Vox 52 · UPN 2; PSOE 116</div>
+            <div class="kpi-sub">PP 132 · Vox 52 · PSOE 116</div>
           </div>
 
           <div class="kpi-box" style="--kcolor:#0F766E">
             <div class="kpi-top">
               <span class="kpi-val">${taiwanYesRound}% YES</span>
-              <span class="kpi-tag">CEC FINAL</span>
+              <span class="kpi-tag">FINAL</span>
             </div>
-            <div class="kpi-lbl">TAIWAN NUCLEAR VOTE</div>
+            <div class="kpi-lbl">TAIWAN NUCLEAR</div>
             <div class="true-bar">
               <span class="seg" style="width:${taiwanYesWidth}%;background:#0F766E"></span>
               <span class="seg" style="width:${(100 - TAIWAN_TALLY.yesPct).toFixed(2)}%;background:#94A3B8"></span>
               <span class="true-tick" style="left:50%"></span>
             </div>
-            <div class="kpi-sub">7.4M Yes (62%) vs 4.6M No (38%)</div>
-          </div>
-
-          <div class="kpi-box" style="--kcolor:#B45309">
-            <div class="kpi-top">
-              <span class="kpi-val">6,025</span>
-              <span class="kpi-tag">NOV 29</span>
-            </div>
-            <div class="kpi-lbl">DRC EBOLA TOTAL DEATHS</div>
-            <div class="kpi-sub">12,254 cases · Uganda mRNA trial</div>
-          </div>
-
-          <div class="kpi-box" style="--kcolor:#1E6B45">
-            <div class="kpi-top">
-              <span class="kpi-val">40–34 · 2–1</span>
-              <span class="kpi-tag">FINALS</span>
-            </div>
-            <div class="kpi-lbl">RUGBY &amp; DAVIS CUP</div>
-            <div class="kpi-sub">Twickenham win · Italy 4th title</div>
+            <div class="kpi-sub">7.4M Yes · 4.6M No</div>
           </div>
         </div>
       </div>
 
       <div class="dispatch-panel">
         <div class="panel-hdr">
-          <span>WORLD DISPATCHES · 10 REGIONS</span>
-          <span class="panel-sub">14 VERIFIED BRIEFS · 29 NOV</span>
+          <span>WORLD DISPATCHES · ALL 6 CONTINENTS</span>
+          <span class="panel-sub">11 KEY BRIEFS · 29 NOV</span>
         </div>
         <div class="dispatch-list">${dispatchesHtml}</div>
       </div>

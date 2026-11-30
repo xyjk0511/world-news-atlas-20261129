@@ -87,7 +87,7 @@ function project(lon, lat, width, height) {
   return [x, y];
 }
 
-export function buildWorldMapSvg(width = 368, height = 204) {
+export function buildWorldMapSvg(width = 386, height = 208) {
   const land = CONTINENT_POLYGONS.map((ring) => {
     const pts = ring
       .map(([lon, lat]) => {
@@ -95,7 +95,7 @@ export function buildWorldMapSvg(width = 368, height = 204) {
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       })
       .join(' ');
-    return `<polygon points="${pts}" fill="${PALETTE.land}" stroke="${PALETTE.landStroke}" stroke-width="0.65" stroke-linejoin="round" />`;
+    return `<polygon points="${pts}" fill="${PALETTE.land}" stroke="${PALETTE.landStroke}" stroke-width="0.7" stroke-linejoin="round" />`;
   }).join('');
 
   const eqY = project(0, 0, width, height)[1].toFixed(1);
@@ -109,10 +109,10 @@ export function buildWorldMapSvg(width = 368, height = 204) {
     const textX = pt.align === 'end' ? lx - 3 : lx + 3;
     return `
       <g>
-        <line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${fill}" stroke-width="1.2" opacity="0.9" />
-        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.4" fill="${fill}" stroke="#FFFFFF" stroke-width="1.4" />
-        <text x="${textX.toFixed(1)}" y="${(ly - 1).toFixed(1)}" text-anchor="${pt.align}" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif" font-size="11.2" font-weight="700" fill="${PALETTE.ink}">${pt.label}</text>
-        <text x="${textX.toFixed(1)}" y="${(ly + 10).toFixed(1)}" text-anchor="${pt.align}" font-family="'Segoe UI',Arial,sans-serif" font-size="9.8" font-weight="700" fill="${fill}">${pt.sub}</text>
+        <line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${fill}" stroke-width="1.3" opacity="0.92" />
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.8" fill="${fill}" stroke="#FFFFFF" stroke-width="1.5" />
+        <text x="${textX.toFixed(1)}" y="${(ly - 1).toFixed(1)}" text-anchor="${pt.align}" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif" font-size="12.2" font-weight="700" fill="${PALETTE.ink}">${pt.label}</text>
+        <text x="${textX.toFixed(1)}" y="${(ly + 11).toFixed(1)}" text-anchor="${pt.align}" font-family="'Segoe UI',Arial,sans-serif" font-size="10.6" font-weight="700" fill="${fill}">${pt.sub}</text>
       </g>`;
   }).join('');
 
