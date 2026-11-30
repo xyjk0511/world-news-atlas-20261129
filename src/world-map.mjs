@@ -87,7 +87,7 @@ function project(lon, lat, width, height) {
   return [x, y];
 }
 
-export function buildWorldMapSvg(width = 600, height = 228) {
+export function buildWorldMapSvg(width = 398, height = 228) {
   const land = CONTINENT_POLYGONS.map((ring) => {
     const pts = ring
       .map(([lon, lat]) => {
@@ -95,12 +95,11 @@ export function buildWorldMapSvg(width = 600, height = 228) {
         return `${x.toFixed(1)},${y.toFixed(1)}`;
       })
       .join(' ');
-    return `<polygon points="${pts}" fill="${PALETTE.land}" stroke="${PALETTE.landStroke}" stroke-width="0.7" stroke-linejoin="round" />`;
+    return `<polygon points="${pts}" fill="${PALETTE.land}" stroke="${PALETTE.landStroke}" stroke-width="0.65" stroke-linejoin="round" />`;
   }).join('');
 
-  // Subtle graticule lines for editorial atlas polish
   const eqY = project(0, 0, width, height)[1].toFixed(1);
-  const graticule = `<line x1="0" y1="${eqY}" x2="${width}" y2="${eqY}" stroke="${PALETTE.rule}" stroke-width="0.6" stroke-dasharray="3,4" opacity="0.8" />`;
+  const graticule = `<line x1="0" y1="${eqY}" x2="${width}" y2="${eqY}" stroke="${PALETTE.rule}" stroke-width="0.55" stroke-dasharray="3,4" opacity="0.8" />`;
 
   const callouts = MAP_CALLOUTS.map((pt) => {
     const [x, y] = project(pt.lon, pt.lat, width, height);
@@ -110,14 +109,14 @@ export function buildWorldMapSvg(width = 600, height = 228) {
     const textX = pt.align === 'end' ? lx - 3 : lx + 3;
     return `
       <g>
-        <line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${fill}" stroke-width="1.05" opacity="0.85" />
-        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.6" fill="${fill}" stroke="${PALETTE.paper}" stroke-width="1.5" />
-        <text x="${textX.toFixed(1)}" y="${(ly - 1).toFixed(1)}" text-anchor="${pt.align}" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif" font-size="11.5" font-weight="700" fill="${PALETTE.ink}">${pt.label}</text>
-        <text x="${textX.toFixed(1)}" y="${(ly + 11).toFixed(1)}" text-anchor="${pt.align}" font-family="'Segoe UI',Arial,sans-serif" font-size="10.2" font-weight="600" fill="${pt.accent ? PALETTE.accent : PALETTE.muted}">${pt.sub}</text>
+        <line x1="${x.toFixed(1)}" y1="${y.toFixed(1)}" x2="${lx.toFixed(1)}" y2="${ly.toFixed(1)}" stroke="${fill}" stroke-width="1" opacity="0.85" />
+        <circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4.1" fill="${fill}" stroke="${PALETTE.paper}" stroke-width="1.3" />
+        <text x="${textX.toFixed(1)}" y="${(ly - 1).toFixed(1)}" text-anchor="${pt.align}" font-family="Bahnschrift,'Segoe UI',Arial,sans-serif" font-size="10.4" font-weight="700" fill="${PALETTE.ink}">${pt.label}</text>
+        <text x="${textX.toFixed(1)}" y="${(ly + 9.5).toFixed(1)}" text-anchor="${pt.align}" font-family="'Segoe UI',Arial,sans-serif" font-size="9.4" font-weight="600" fill="${pt.accent ? PALETTE.accent : PALETTE.muted}">${pt.sub}</text>
       </g>`;
   }).join('');
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Clean editorial world map highlighting seven key global news locations across six continents">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img" aria-label="Clean editorial world map highlighting seven key global locations across six continents">
   <rect width="${width}" height="${height}" fill="${PALETTE.sea}" />
   ${graticule}
   ${land}

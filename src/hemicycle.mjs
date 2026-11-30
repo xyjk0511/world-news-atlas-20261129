@@ -25,7 +25,7 @@ function generateSeatCoordinates(cx, cy, innerR, outerR) {
   });
 }
 
-export function buildHemicycleSvg(width = 392, height = 176) {
+export function buildHemicycleSvg(width = 388, height = 168) {
   const sumRows = ROW_COUNTS.reduce((a, b) => a + b, 0);
   if (sumRows !== 350 || SPAIN_TOTAL_SEATS !== 350) {
     throw new Error(`Expected 350 seats, got rows=${sumRows}, parties=${SPAIN_TOTAL_SEATS}`);
@@ -33,8 +33,8 @@ export function buildHemicycleSvg(width = 392, height = 176) {
 
   const cx = width / 2;
   const cy = height - 10;
-  const innerR = 62;
-  const outerR = 144;
+  const outerR = Math.min(width / 2 - 14, height - 30);
+  const innerR = outerR * 0.43;
   const coords = generateSeatCoordinates(cx, cy, innerR, outerR);
 
   // Build ordered color array matching 350 seats (left-to-right: PSOE -> FA -> Others -> UPN -> PP -> Vox)
